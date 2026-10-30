@@ -8,15 +8,18 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.time import utc_now_iso
+from app.agents.conditions import parse_condition
 from app.domain.models import (
     FamilyMember,
     Indicator,
     ReferenceRange,
     Report,
     ReportMetric,
+    RiskRule,
 )
 from app.domain.values import age_at, range_text, resolve_reference
 from app.repositories.indicator_repo import IndicatorRepository
+from app.rules_data import RULES, RULE_VERSION
 from app.seed_data import DEMO_DATES, DEMO_SERIES, INDICATORS
 from app.services.auth_service import ensure_user
 
@@ -100,6 +103,32 @@ def seed_indicators(db: Session) -> None:
                     effective_from="2000-01-01",
                 )
             )
+    db.commit()
+
+
+def seed_rules(db: Session) -> None:
+    if db.scalar(select(RiskRule)):
+        return
+    for item in RULES:
+        parse_condition(item["when"])
+        if item["critical"] and item["severity"] != "SEE_DOCTOR":
+            raise ValueError(f"critical rule must be SEE_DOCTOR: {item['code']}")
+        db.add(
+            RiskRule(
+                version=RULE_VERSION,
+                code=item["code"],
+                name=item["name"],
+                priority=item["priority"],
+                severity=item["severity"],
+                critical=bool(item["critical"]),
+                scope=item.get("scope", "METRIC"),
+                condition_json=json.dumps(item["when"], ensure_ascii=False),
+                explain_template=item["explain"],
+                action_template=item["action"],
+                source_ref=item["source"],
+                enabled=True,
+            )
+        )
     db.commit()
 
 
@@ -217,9 +246,52 @@ def seed_demo_reports(db: Session) -> None:
     db.commit()
 
 
+def seed_demo_assessments(db: Session) -> None:
+    settings = get_settings()
+    if not settings.demo_data:
+        return
+    from sqlalchemy.orm import selectinload
+
+    from app.domain.models import AppUser, RiskAssessment
+    from app.services.risk_service import RiskService
+
+    demo = db.scalar(select(AppUser).where(AppUser.username == "demo"))
+    if demo is None:
+        return
+    member_ids = list(
+        db.scalars(select(FamilyMember.id).where(FamilyMember.owner_id == demo.id))
+    )
+    if not member_ids:
+        return
+    reports = list(
+        db.scalars(
+            select(Report)
+            .where(
+                Report.member_id.in_(member_ids),
+                Report.status == "CONFIRMED",
+            )
+            .order_by(Report.exam_date.asc())
+            .options(selectinload(Report.metrics).selectinload(ReportMetric.indicator))
+        )
+    )
+    for report in reports:
+        existing = db.scalar(
+            select(RiskAssessment).where(RiskAssessment.report_id == report.id)
+        )
+        if existing is not None:
+            continue
+        try:
+            RiskService(db).assess(report)
+        except Exception:
+            logger.exception("demo assessment failed report=%s", report.id)
+            db.rollback()
+
+
 def seed_all(db: Session) -> None:
     seed_users(db)
     seed_indicators(db)
+    seed_rules(db)
     seed_demo_members(db)
     seed_demo_reports(db)
+    seed_demo_assessments(db)
     logger.info("seed complete")

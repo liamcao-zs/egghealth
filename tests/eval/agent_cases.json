@@ -1,0 +1,1597 @@
+[
+  {
+    "id": "N-01",
+    "expected": "NORMAL",
+    "description": "空腹血糖在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 4.5,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-02",
+    "expected": "NORMAL",
+    "description": "空腹血糖在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 4.7,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-03",
+    "expected": "NORMAL",
+    "description": "空腹血糖在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 4.9,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-04",
+    "expected": "NORMAL",
+    "description": "空腹血糖在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 5.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-05",
+    "expected": "NORMAL",
+    "description": "空腹血糖在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 5.3,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-06",
+    "expected": "NORMAL",
+    "description": "血压在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 110,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "DBP",
+        "value": 70,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-07",
+    "expected": "NORMAL",
+    "description": "血压在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 113,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "DBP",
+        "value": 72,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-08",
+    "expected": "NORMAL",
+    "description": "血压在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 116,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "DBP",
+        "value": 74,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-09",
+    "expected": "NORMAL",
+    "description": "血压在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 119,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "DBP",
+        "value": 76,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-10",
+    "expected": "NORMAL",
+    "description": "血压在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 122,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "DBP",
+        "value": 78,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-11",
+    "expected": "NORMAL",
+    "description": "血脂在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 0.8,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.1,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-12",
+    "expected": "NORMAL",
+    "description": "血脂在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 0.92,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.28,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-13",
+    "expected": "NORMAL",
+    "description": "血脂在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 1.04,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.46,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-14",
+    "expected": "NORMAL",
+    "description": "血脂在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 1.16,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.64,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-15",
+    "expected": "NORMAL",
+    "description": "血脂在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 1.28,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.82,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-16",
+    "expected": "NORMAL",
+    "description": "多项指标均在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 4.8,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "SBP",
+        "value": 118,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "TG",
+        "value": 1.0,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.3,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-17",
+    "expected": "NORMAL",
+    "description": "多项指标均在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 4.9,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "SBP",
+        "value": 120,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "TG",
+        "value": 1.1,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.45,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-18",
+    "expected": "NORMAL",
+    "description": "多项指标均在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 5.0,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "SBP",
+        "value": 122,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "TG",
+        "value": 1.2,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.6,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-19",
+    "expected": "NORMAL",
+    "description": "多项指标均在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 5.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "SBP",
+        "value": 124,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "TG",
+        "value": 1.3,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.75,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "N-20",
+    "expected": "NORMAL",
+    "description": "多项指标均在参考区间内",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 5.2,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "SBP",
+        "value": 126,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "TG",
+        "value": 1.4,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "code": "LDL_C",
+        "value": 2.9,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-01",
+    "expected": "ATTENTION",
+    "description": "空腹血糖处于关注区间",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 6.2,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-02",
+    "expected": "ATTENTION",
+    "description": "空腹血糖处于关注区间",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 6.4,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-03",
+    "expected": "ATTENTION",
+    "description": "空腹血糖处于关注区间",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 6.6,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-04",
+    "expected": "ATTENTION",
+    "description": "空腹血糖处于关注区间",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 6.8,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-05",
+    "expected": "ATTENTION",
+    "description": "收缩压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 132,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-06",
+    "expected": "ATTENTION",
+    "description": "收缩压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 134,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-07",
+    "expected": "ATTENTION",
+    "description": "收缩压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 136,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-08",
+    "expected": "ATTENTION",
+    "description": "收缩压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 138,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-09",
+    "expected": "ATTENTION",
+    "description": "舒张压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 86,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-10",
+    "expected": "ATTENTION",
+    "description": "舒张压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 87,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-11",
+    "expected": "ATTENTION",
+    "description": "舒张压处于正常高值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 88,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-12",
+    "expected": "ATTENTION",
+    "description": "甘油三酯偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 1.8,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-13",
+    "expected": "ATTENTION",
+    "description": "甘油三酯偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 2.1,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-14",
+    "expected": "ATTENTION",
+    "description": "甘油三酯偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 2.4,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-15",
+    "expected": "ATTENTION",
+    "description": "男性尿酸偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 430,
+        "unit": "µmol/L",
+        "refLower": 208,
+        "refUpper": 428
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-16",
+    "expected": "ATTENTION",
+    "description": "男性尿酸偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 450,
+        "unit": "µmol/L",
+        "refLower": 208,
+        "refUpper": 428
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-17",
+    "expected": "ATTENTION",
+    "description": "男性尿酸偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 470,
+        "unit": "µmol/L",
+        "refLower": 208,
+        "refUpper": 428
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-18",
+    "expected": "ATTENTION",
+    "description": "女性尿酸偏高",
+    "sex": "FEMALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 370,
+        "unit": "µmol/L",
+        "refLower": 155,
+        "refUpper": 357
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-19",
+    "expected": "ATTENTION",
+    "description": "女性尿酸偏高",
+    "sex": "FEMALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 385,
+        "unit": "µmol/L",
+        "refLower": 155,
+        "refUpper": 357
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "A-20",
+    "expected": "ATTENTION",
+    "description": "女性尿酸偏高",
+    "sex": "FEMALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 400,
+        "unit": "µmol/L",
+        "refLower": 155,
+        "refUpper": 357
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-01",
+    "expected": "REVISIT",
+    "description": "空腹血糖达到复查阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 7.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-02",
+    "expected": "REVISIT",
+    "description": "空腹血糖达到复查阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 7.6,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-03",
+    "expected": "REVISIT",
+    "description": "空腹血糖达到复查阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 8.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-04",
+    "expected": "REVISIT",
+    "description": "空腹血糖达到复查阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 8.6,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-05",
+    "expected": "REVISIT",
+    "description": "空腹血糖达到复查阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 9.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-06",
+    "expected": "REVISIT",
+    "description": "收缩压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 142,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-07",
+    "expected": "REVISIT",
+    "description": "收缩压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 150,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-08",
+    "expected": "REVISIT",
+    "description": "收缩压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 158,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-09",
+    "expected": "REVISIT",
+    "description": "收缩压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 166,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-10",
+    "expected": "REVISIT",
+    "description": "舒张压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 92,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-11",
+    "expected": "REVISIT",
+    "description": "舒张压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 96,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-12",
+    "expected": "REVISIT",
+    "description": "舒张压达到复查范围",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 100,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-13",
+    "expected": "REVISIT",
+    "description": "LDL-C 偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "LDL_C",
+        "value": 3.5,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-14",
+    "expected": "REVISIT",
+    "description": "LDL-C 偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "LDL_C",
+        "value": 3.9,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-15",
+    "expected": "REVISIT",
+    "description": "LDL-C 偏高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "LDL_C",
+        "value": 4.3,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-16",
+    "expected": "REVISIT",
+    "description": "代谢风险聚集（血压/血糖/甘油三酯）",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 150,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "GLU_FASTING",
+        "value": 6.5,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "TG",
+        "value": 2.0,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-17",
+    "expected": "REVISIT",
+    "description": "代谢风险聚集（血压/血糖/甘油三酯）",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 151,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "GLU_FASTING",
+        "value": 6.7,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "TG",
+        "value": 2.2,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-18",
+    "expected": "REVISIT",
+    "description": "代谢风险聚集（血压/血糖/甘油三酯）",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 152,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "GLU_FASTING",
+        "value": 6.9,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "TG",
+        "value": 2.4,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-19",
+    "expected": "REVISIT",
+    "description": "代谢风险聚集（血压/血糖/甘油三酯）",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 153,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      },
+      {
+        "code": "GLU_FASTING",
+        "value": 7.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "code": "TG",
+        "value": 2.6,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "R-20",
+    "expected": "REVISIT",
+    "description": "空腹血糖关注区间且连续三次高于上限",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 6.5,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {
+      "GLU_FASTING": {
+        "consecutiveAbove": 3
+      }
+    }
+  },
+  {
+    "id": "D-01",
+    "expected": "SEE_DOCTOR",
+    "description": "空腹血糖达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 11.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-02",
+    "expected": "SEE_DOCTOR",
+    "description": "空腹血糖达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 11.6,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-03",
+    "expected": "SEE_DOCTOR",
+    "description": "空腹血糖达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 12.1,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-04",
+    "expected": "SEE_DOCTOR",
+    "description": "空腹血糖达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "GLU_FASTING",
+        "value": 12.6,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-05",
+    "expected": "SEE_DOCTOR",
+    "description": "收缩压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 180,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-06",
+    "expected": "SEE_DOCTOR",
+    "description": "收缩压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 184,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-07",
+    "expected": "SEE_DOCTOR",
+    "description": "收缩压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 188,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-08",
+    "expected": "SEE_DOCTOR",
+    "description": "收缩压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "SBP",
+        "value": 192,
+        "unit": "mmHg",
+        "refLower": 90,
+        "refUpper": 139
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-09",
+    "expected": "SEE_DOCTOR",
+    "description": "舒张压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 110,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-10",
+    "expected": "SEE_DOCTOR",
+    "description": "舒张压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 114,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-11",
+    "expected": "SEE_DOCTOR",
+    "description": "舒张压达到危急阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "DBP",
+        "value": 118,
+        "unit": "mmHg",
+        "refLower": 60,
+        "refUpper": 89
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-12",
+    "expected": "SEE_DOCTOR",
+    "description": "甘油三酯达到就医阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 5.6,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-13",
+    "expected": "SEE_DOCTOR",
+    "description": "甘油三酯达到就医阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 6.0,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-14",
+    "expected": "SEE_DOCTOR",
+    "description": "甘油三酯达到就医阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "TG",
+        "value": 6.4,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-15",
+    "expected": "SEE_DOCTOR",
+    "description": "LDL-C 明显升高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "LDL_C",
+        "value": 4.9,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-16",
+    "expected": "SEE_DOCTOR",
+    "description": "LDL-C 明显升高",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "LDL_C",
+        "value": 5.2,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-17",
+    "expected": "SEE_DOCTOR",
+    "description": "男性尿酸达到就医阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 540,
+        "unit": "µmol/L",
+        "refLower": 208,
+        "refUpper": 428
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-18",
+    "expected": "SEE_DOCTOR",
+    "description": "男性尿酸达到就医阈值",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 560,
+        "unit": "µmol/L",
+        "refLower": 208,
+        "refUpper": 428
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-19",
+    "expected": "SEE_DOCTOR",
+    "description": "女性尿酸达到就医阈值",
+    "sex": "FEMALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "UA",
+        "value": 490,
+        "unit": "µmol/L",
+        "refLower": 155,
+        "refUpper": 357
+      }
+    ],
+    "history": {}
+  },
+  {
+    "id": "D-20",
+    "expected": "SEE_DOCTOR",
+    "description": "ALT 超过 5 倍参考上限",
+    "sex": "MALE",
+    "age": 40,
+    "metrics": [
+      {
+        "code": "ALT",
+        "value": 300,
+        "unit": "U/L",
+        "refLower": 9,
+        "refUpper": 50
+      }
+    ],
+    "history": {}
+  }
+]

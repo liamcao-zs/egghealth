@@ -277,6 +277,67 @@ export function Dialog({
   );
 }
 
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/20">
+      <button
+        type="button"
+        aria-label="关闭"
+        className="absolute inset-0 h-full w-full cursor-default"
+        onClick={onClose}
+        tabIndex={-1}
+      />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative h-full w-full max-w-[480px] overflow-y-auto border-l border-line bg-bg shadow-float"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg px-5 py-4">
+          <h2 id={titleId} className="text-base font-medium text-text">
+            {title}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭"
+            className="flex h-8 w-8 items-center justify-center rounded text-text-2 hover:bg-bg-subtle hover:text-text"
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <div className="px-5 py-4">{children}</div>
+      </section>
+    </div>,
+    document.body,
+  );
+}
+
 export function ConfirmDialog({
   open,
   onClose,

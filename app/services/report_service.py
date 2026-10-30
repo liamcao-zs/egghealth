@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 from sqlalchemy.orm import Session
 
@@ -30,6 +31,8 @@ from app.schemas.report import (
     ReportSummary,
     ReportUpdate,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class ReportService:
@@ -432,6 +435,10 @@ class ReportService:
             assessment = RiskService(self.db).assess(report, force=False)
         except ImportError:
             assessment = None
+        except Exception:
+            # The report is already confirmed; a failed assessment must not roll it back.
+            logger.exception("assessment after confirm failed report=%s", report.id)
+            self.db.rollback()
         return ReportConfirmResult(
             report_id=report.id,
             status=report.status,

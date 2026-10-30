@@ -15,6 +15,7 @@ import { OverviewPage } from "../pages/overview-page";
 import { ReportDetailPage } from "../pages/report-detail-page";
 import { ReportNewPage } from "../pages/report-new-page";
 import { ReportsPage } from "../pages/reports-page";
+import { RiskPage } from "../pages/risk-page";
 import { TrendsPage } from "../pages/trends-page";
 import {
   ForbiddenPage,
@@ -127,10 +128,7 @@ export function App() {
           path="members/:memberId/risk"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="风险分级"
-                description="关注/复查/就医三级，附解释、建议与判定依据。"
-              />
+              <RiskPage />
             </UserOnly>
           }
         />

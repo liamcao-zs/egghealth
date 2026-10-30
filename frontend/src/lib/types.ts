@@ -216,6 +216,12 @@ export interface AssessmentTrace {
   notMatchedTop: Array<Record<string, unknown>>;
   conflictResolution: string;
   dataQuality: Record<string, number>;
+  dataQualityFindings: Array<{
+    indicatorCode?: string | null;
+    indicatorName?: string | null;
+    reasons?: string[];
+  }>;
+  evaluatedRules: number;
 }
 
 export interface PlanItem {
