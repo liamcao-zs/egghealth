@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_OCR: "${INSTALL_OCR:-false}"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    init: true
+    mem_limit: 4g
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/v1/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 40s

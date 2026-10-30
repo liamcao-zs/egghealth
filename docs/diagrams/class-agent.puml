@@ -1,0 +1,99 @@
+@startuml
+' 智能体类图（规则引擎）
+skinparam classAttributeIconSize 0
+hide circle
+
+interface Condition {
+  +evaluate(facts: FactSet, trace: EvaluationTrace): boolean
+}
+
+class AllCondition
+class AnyCondition
+class NotCondition
+class ComparisonCondition {
+  +fact: FactPath
+  +operator: Operator
+  +expected: Object
+}
+class HistoryCondition {
+  +indicator: IndicatorCode
+  +metric: HistoryMetric
+  +operator: Operator
+  +expected: Object
+}
+
+class FactSet {
+  +member: MemberFacts
+  +report: ReportFacts
+  +metrics: Map<IndicatorCode, MetricFacts>
+  +history: Map<IndicatorCode, HistoryFacts>
+  +data: DataQualityFacts
+}
+
+class FactBuilder {
+  +build(report: Report, member: Member, history: List<Report>): FactSet
+}
+
+class RuleEngine {
+  +evaluate(facts: FactSet, ruleSet: RuleSet): List<RuleMatch>
+}
+
+class ConflictResolver {
+  +resolve(matches: List<RuleMatch>, facts: FactSet): List<RiskFinding>
+}
+
+class ConfidenceCalculator {
+  +calculate(facts: FactSet, ruleSet: RuleSet, findings: List<RiskFinding>): Confidence
+}
+
+class ExplanationRenderer {
+  +render(rule: RiskRule, facts: FactSet, level: RiskLevel): RenderedText
+}
+
+class AssessmentService {
+  +assess(reportId: UUID, force: boolean): RiskAssessment
+}
+
+class RuleSetProvider {
+  <<interface>>
+  +getPublished(): PublishedRuleSet
+}
+
+class AssessmentRepository {
+  <<interface>>
+  +save(assessment: RiskAssessment): RiskAssessment
+  +findLatest(memberId: UUID): Optional<RiskAssessment>
+}
+
+class RiskAssessmentFactory {
+  +create(...): RiskAssessment
+}
+
+class RuleMatch {
+  +rule: RiskRule
+  +matched: boolean
+  +failedCondition: String
+  +durationUs: long
+}
+
+Condition <|.. AllCondition
+Condition <|.. AnyCondition
+Condition <|.. NotCondition
+Condition <|.. ComparisonCondition
+Condition <|.. HistoryCondition
+AllCondition o-- "1..*" Condition
+AnyCondition o-- "1..*" Condition
+NotCondition o-- "1" Condition
+
+AssessmentService --> FactBuilder
+AssessmentService --> RuleEngine
+AssessmentService --> ConflictResolver
+AssessmentService --> ConfidenceCalculator
+AssessmentService --> ExplanationRenderer
+AssessmentService --> RuleSetProvider
+AssessmentService --> AssessmentRepository
+AssessmentService --> RiskAssessmentFactory
+RuleEngine --> Condition
+RuleEngine --> RuleMatch
+ConflictResolver --> RiskFinding
+@enduml

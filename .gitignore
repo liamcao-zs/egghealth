@@ -1,0 +1,33 @@
+# secrets & local data
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+*.enc
+backup-data-*.zip
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# generated evaluation output
+eval-output/

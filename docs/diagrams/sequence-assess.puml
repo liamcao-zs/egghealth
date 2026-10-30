@@ -1,0 +1,43 @@
+@startuml
+' 风险评估顺序图
+autonumber
+actor "用户" as U
+participant "AssessmentController" as C
+participant "AssessmentService" as S
+participant "FactBuilder" as F
+participant "RuleSetProvider" as P
+participant "RuleEngine" as E
+participant "ConflictResolver" as R
+participant "ConfidenceCalculator" as K
+participant "ExplanationRenderer" as X
+participant "AssessmentRepository" as DB
+database "PostgreSQL" as PG
+
+U -> C : POST /reports/{id}/assess?force=false
+C -> S : assess(reportId, force)
+S -> DB : findByReportAndHash(reportId, inputHash)
+alt 已有且 force=false
+  DB --> S : assessment
+  S --> C : AssessmentDTO
+  C --> U : 200 已有评估
+else 需要评估
+  S -> PG : 查报告/成员/历史
+  PG --> S : facts 原始数据
+  S -> F : build(report, member, history)
+  F --> S : FactSet（单位/区间/历史/质量）
+  S -> P : getPublished()
+  P --> S : RuleSet(version, checksum)
+  S -> E : evaluate(facts, ruleSet)
+  E --> S : matches + trace
+  S -> R : resolve(matches, facts)
+  R --> S : findings + overall + critical
+  S -> K : calculate(facts, ruleSet, findings)
+  K --> S : confidence + components
+  S -> X : render(findings)
+  X --> S : explanations/actions
+  S -> DB : save(assessment, findings, trace)
+  DB -> PG : INSERT ...
+  S --> C : AssessmentDTO
+  C --> U : 200 分级/解释/依据
+end
+@enduml

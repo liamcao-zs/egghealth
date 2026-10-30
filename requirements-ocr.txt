@@ -1,0 +1,5 @@
+# Optional OCR runtime (large, CPU). Core API and manual/OCR-fallback flows work without it.
+# Install: pip install -r requirements-ocr.txt
+paddlepaddle==3.0.0
+paddleocr==3.0.0
+PyMuPDF==1.25.1

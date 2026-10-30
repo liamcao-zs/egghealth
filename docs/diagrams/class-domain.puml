@@ -1,0 +1,144 @@
+@startuml
+' 领域类图（简化；字段只保留关键项）
+skinparam classAttributeIconSize 0
+hide circle
+
+class Member {
+  +id: UUID
+  +sex: Sex
+  +birthYear: int
+  +pregnancy: PregnancyStatus
+  +bmi(): BigDecimal
+  +rename(name: EncryptedText): void
+}
+
+class Report {
+  +id: UUID
+  +examDate: LocalDate
+  +status: ReportStatus
+  +source: ReportSource
+  +confirm(): void
+  +createRevision(): Report
+  +metrics(): List<ReportMetric>
+}
+
+class ReportMetric {
+  +id: UUID
+  +lineNo: int
+  +value: MetricValue
+  +reference: ReferenceRange
+  +ocrConfidence: Confidence
+  +flag(): MetricFlag
+}
+
+class Indicator {
+  +id: UUID
+  +code: IndicatorCode
+  +name: String
+  +defaultUnit: Unit
+  +valueType: ValueType
+  +precision: int
+}
+
+class ReferenceRange {
+  +lower: BigDecimal
+  +upper: BigDecimal
+  +unit: Unit
+  +source: String
+  +contains(value: BigDecimal): boolean
+}
+
+class RiskAssessment {
+  +id: UUID
+  +overallLevel: RiskLevel
+  +critical: boolean
+  +needsReview: boolean
+  +confidence: Confidence
+  +findings(): List<RiskFinding>
+  +trace(): AssessmentTrace
+}
+
+class RiskFinding {
+  +id: UUID
+  +level: RiskLevel
+  +ruleCode: String
+  +explanation: EncryptedText
+  +action: EncryptedText
+}
+
+class RiskRuleSet {
+  +id: UUID
+  +version: String
+  +status: RuleSetStatus
+  +checksum: String
+  +publish(): void
+  +rules(): List<RiskRule>
+}
+
+class RiskRule {
+  +code: String
+  +severity: RiskLevel
+  +priority: int
+  +critical: boolean
+  +condition: Condition
+  +explainTemplate: String
+  +source: String
+}
+
+class HealthPlan {
+  +id: UUID
+  +weekStart: LocalDate
+  +status: PlanStatus
+  +items(): List<PlanItem>
+}
+
+class PlanItem {
+  +dayOfWeek: int
+  +category: PlanCategory
+  +content: EncryptedText
+  +done: boolean
+}
+
+class Article {
+  +id: UUID
+  +slug: String
+  +title: String
+  +contentMd: String
+  +status: ArticleStatus
+}
+
+class AppUser {
+  +id: UUID
+  +username: String
+  +role: Role
+}
+
+enum Sex { MALE FEMALE OTHER }
+enum ReportStatus { DRAFT CONFIRMED VOID }
+enum ReportSource { MANUAL OCR }
+enum RiskLevel { NORMAL ATTENTION REVISIT SEE_DOCTOR UNKNOWN }
+enum RuleSetStatus { DRAFT VALIDATED PUBLISHED ARCHIVED }
+enum PlanStatus { GENERATED ACTIVE ARCHIVED }
+enum Role { USER ADMIN }
+
+AppUser "1" --> "0..*" Member : owns
+Member "1" --> "0..*" Report : has
+Report "1" *-- "1..*" ReportMetric : contains
+Indicator "1" --> "0..*" ReportMetric : defines
+Indicator "1" --> "0..*" ReferenceRange : has
+Member "1" --> "0..*" RiskAssessment : receives
+Report "1" --> "0..*" RiskAssessment : triggers
+RiskRuleSet "1" *-- "1..*" RiskRule : contains
+RiskRuleSet "1" --> "0..*" RiskAssessment : usedBy
+RiskAssessment "1" *-- "0..*" RiskFinding : produces
+RiskFinding "1" --> "0..*" AssessmentFeedback : receives
+Member "1" --> "0..*" HealthPlan : owns
+RiskAssessment "1" --> "0..*" HealthPlan : generates
+HealthPlan "1" *-- "1..*" PlanItem : contains
+
+class AssessmentFeedback {
+  +action: FeedbackAction
+  +note: EncryptedText
+}
+enum FeedbackAction { BOOKED REVISITED IGNORED DONE }
+@enduml

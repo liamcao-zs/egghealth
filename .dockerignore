@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+data
+tests
+docs
+*.pdf
+node_modules
+frontend/node_modules
+frontend/dist
+__pycache__
+.pytest_cache
+NIGHT_RUN_REPORT.md
