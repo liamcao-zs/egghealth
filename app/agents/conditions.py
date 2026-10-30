@@ -40,6 +40,7 @@ def _allowed_path(path: str) -> bool:
         "data.duplicateConflicts",
         "data.unitMissing",
         "data.rangeMissing",
+        "data.unitUncertainCount",
     }
 
 

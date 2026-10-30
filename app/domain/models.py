@@ -153,6 +153,7 @@ class ReportMetric(Base):
     ref_lower: Mapped[float | None] = mapped_column(Float, nullable=True)
     ref_upper: Mapped[float | None] = mapped_column(Float, nullable=True)
     ref_text: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    flag_override: Mapped[str | None] = mapped_column(String(4), nullable=True)
     source_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
     bbox_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     evidence_enc: Mapped[str | None] = mapped_column(EncryptedText, nullable=True)

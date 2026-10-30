@@ -66,7 +66,7 @@ class ReportService:
             number = None
             value_text = raw
             display = raw or "—"
-        flag = flag_for(
+        flag = metric.flag_override or flag_for(
             number,
             value_text,
             metric.ref_lower,
@@ -90,6 +90,7 @@ class ReportService:
             ref_upper=metric.ref_upper,
             ref_text=metric.ref_text,
             flag=flag,
+            flag_overridden=bool(metric.flag_override),
             source_page=metric.source_page,
             bbox=bbox,
             evidence=metric.evidence_enc,
@@ -240,6 +241,7 @@ class ReportService:
                     ref_lower=ref_lower,
                     ref_upper=ref_upper,
                     ref_text=ref_text,
+                    flag_override=item.flag,
                     source_page=item.source_page,
                     bbox_json=json.dumps(item.bbox) if item.bbox else None,
                     evidence_enc=item.evidence,
@@ -305,6 +307,7 @@ class ReportService:
         date_to: str | None,
         status: str | None,
         source: str | None,
+        report_type: str | None,
         page: int,
         size: int,
     ) -> Page[ReportSummary]:
@@ -317,6 +320,7 @@ class ReportService:
             date_to=date_to,
             status=status,
             source=source,
+            report_type=report_type,
             page=page,
             size=size,
         )
@@ -447,6 +451,63 @@ class ReportService:
             critical=bool(assessment.critical) if assessment else False,
             needs_review=bool(assessment.needs_review) if assessment else False,
         )
+
+    def create_revision(
+        self, report_id: str, owner_id: str, ip: str = "unknown"
+    ) -> ReportDetail:
+        report = self._owned_report(report_id, owner_id)
+        if report.status != "CONFIRMED":
+            raise DomainError(
+                "REPORT_NOT_DRAFT", "仅已确认报告可以创建修订版。", 409
+            )
+        revision = Report(
+            member_id=report.member_id,
+            exam_date=report.exam_date,
+            institution_enc=report.institution_enc,
+            report_type=report.report_type,
+            source=report.source,
+            status="DRAFT",
+            note_enc=report.note_enc,
+            supersedes_report_id=report.id,
+            created_at=utc_now_iso(),
+            updated_at=utc_now_iso(),
+        )
+        self.db.add(revision)
+        self.db.flush()
+        for metric in report.metrics:
+            self.db.add(
+                ReportMetric(
+                    report_id=revision.id,
+                    indicator_id=metric.indicator_id,
+                    line_no=metric.line_no,
+                    raw_name_enc=metric.raw_name_enc,
+                    value_enc=metric.value_enc,
+                    unit=metric.unit,
+                    ref_lower=metric.ref_lower,
+                    ref_upper=metric.ref_upper,
+                    ref_text=metric.ref_text,
+                    flag_override=metric.flag_override,
+                    source_page=metric.source_page,
+                    bbox_json=metric.bbox_json,
+                    evidence_enc=metric.evidence_enc,
+                    ocr_confidence=metric.ocr_confidence,
+                    corrected=metric.corrected,
+                    created_at=utc_now_iso(),
+                )
+            )
+        audit(
+            self.db,
+            action="REPORT_REVISE",
+            resource_type="REPORT",
+            actor_id=owner_id,
+            resource_id=revision.id,
+            member_id=report.member_id,
+            ip=ip,
+            detail={"supersedesReportId": report.id},
+        )
+        self.db.commit()
+        revision = self._owned_report(revision.id, owner_id)
+        return self._detail(revision)
 
     def delete(
         self, report_id: str, owner_id: str, *, confirm: bool, ip: str = "unknown"

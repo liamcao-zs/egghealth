@@ -82,6 +82,10 @@ export function ReportDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ["report", data.id] });
       await queryClient.invalidateQueries({ queryKey: ["reports"] });
       await queryClient.invalidateQueries({ queryKey: ["members"] });
+      await queryClient.invalidateQueries({ queryKey: ["memberSummary", data.memberId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["latestAssessment", data.memberId],
+      });
       setConfirmOpen(false);
       if (result.assessmentId) {
         navigate(`/members/${data.memberId}/risk`);
@@ -104,10 +108,31 @@ export function ReportDetailPage() {
       await reportApi.remove(data.id, data.status === "CONFIRMED");
       await queryClient.invalidateQueries({ queryKey: ["reports"] });
       await queryClient.invalidateQueries({ queryKey: ["members"] });
+      await queryClient.invalidateQueries({ queryKey: ["memberSummary", data.memberId] });
+      await queryClient.invalidateQueries({
+        queryKey: ["latestAssessment", data.memberId],
+      });
       navigate("/members", { replace: true });
     } catch (apiError) {
       setError(
         apiError instanceof ApiError ? apiError.problem.detail : "删除失败，请稍后重试。",
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const handleRevise = async () => {
+    setWorking(true);
+    setError(null);
+    try {
+      const revision = await reportApi.revise(data.id);
+      await queryClient.invalidateQueries({ queryKey: ["reports"] });
+      await queryClient.invalidateQueries({ queryKey: ["members"] });
+      navigate(`/reports/${revision.id}/edit`);
+    } catch (apiError) {
+      setError(
+        apiError instanceof ApiError ? apiError.problem.detail : "创建修订版失败。",
       );
     } finally {
       setWorking(false);
@@ -142,7 +167,11 @@ export function ReportDetailPage() {
           <>
             {data.status === "DRAFT" ? (
               <Button onClick={() => navigate(`/reports/${data.id}/edit`)}>编辑草稿</Button>
-            ) : null}
+            ) : (
+              <Button onClick={handleRevise} loading={working}>
+                创建修订版
+              </Button>
+            )}
             {data.fileMime ? (
               <Button onClick={handleFile} loading={fileLoading}>
                 查看原文件

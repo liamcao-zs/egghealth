@@ -60,6 +60,7 @@ class DataQuality:
     duplicate_conflicts: int = 0
     unit_missing: int = 0
     range_missing: int = 0
+    unit_uncertain_count: int = 0
 
 
 @dataclass
@@ -108,6 +109,7 @@ class FactSet:
             "duplicateConflicts": self.data.duplicate_conflicts,
             "unitMissing": self.data.unit_missing,
             "rangeMissing": self.data.range_missing,
+            "unitUncertainCount": self.data.unit_uncertain_count,
         }
         result = {
             "member": self.member,
@@ -207,7 +209,8 @@ class FactBuilder:
                 unit=unit,
                 unit_uncertain=uncertain,
                 ref=ref,
-                flag=flag_for(
+                flag=row.flag_override
+                or flag_for(
                     number,
                     text,
                     row.ref_lower,
@@ -257,7 +260,8 @@ class FactBuilder:
                     {
                         "date": prior_report.exam_date,
                         "value": number,
-                        "flag": flag_for(number, None, metric.ref_lower, metric.ref_upper),
+                        "flag": metric.flag_override
+                        or flag_for(number, None, metric.ref_lower, metric.ref_upper),
                     }
                 )
             for code in codes:
@@ -315,6 +319,9 @@ class FactBuilder:
         unit_missing = 0
         range_missing = 0
         low_confidence = 0
+        unit_uncertain_count = sum(
+            1 for metric in metrics.values() if metric.unit_uncertain
+        )
         for metric in report.metrics:
             number, text = self._parse_value(metric)
             unit = metric.unit or metric.indicator.default_unit or ""
@@ -341,6 +348,7 @@ class FactBuilder:
             duplicate_conflicts=len(duplicate_codes),
             unit_missing=unit_missing,
             range_missing=range_missing,
+            unit_uncertain_count=unit_uncertain_count,
         )
 
         height = _float(member.height_cm_enc)

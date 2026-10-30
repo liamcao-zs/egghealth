@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./app-shell";
 import { useAuth } from "./auth-context";
@@ -17,7 +18,10 @@ import { ReportDetailPage } from "../pages/report-detail-page";
 import { ReportNewPage } from "../pages/report-new-page";
 import { ReportsPage } from "../pages/reports-page";
 import { RiskPage } from "../pages/risk-page";
-import { TrendsPage } from "../pages/trends-page";
+
+const TrendsPage = lazy(() =>
+  import("../pages/trends-page").then((module) => ({ default: module.TrendsPage })),
+);
 import { ForbiddenPage, NotFoundPage } from "../pages/placeholder-page";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -53,7 +57,14 @@ function RoleHome() {
 
 export function App() {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center text-sm text-text-2">
+          正在加载页面…
+        </div>
+      }
+    >
+      <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route
         element={
@@ -188,6 +199,7 @@ export function App() {
         <Route path="403" element={<ForbiddenPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

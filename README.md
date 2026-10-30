@@ -3,7 +3,7 @@
 > 《软件工程》课程设计 · 题目 08：个人体检报告追踪与健康风险预警系统
 > 团队：曹立硕、胡祺
 > 平台：Windows 电脑端（安卓待老师确认；必要时 Capacitor 兜底）
-> 当前阶段：**Lite 版规划完成，代码待开发**
+> 当前阶段：**Lite P0 已实现（Phase 1–6），测试与构建见 `NIGHT_RUN_REPORT.md`**
 
 ---
 
@@ -52,7 +52,24 @@ Lite 主文档在 [`docs/`](docs/README.md)。先读：
 
 ---
 
-## 一键运行（代码完成后）
+## 本地开发
+
+```bash
+python -m venv .venv
+# Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --port 8080
+
+cd frontend
+npm install
+npm run dev      # http://localhost:5173，API 代理到 8080
+# 或 npm run build，构建后 FastAPI 直接托管 frontend/dist
+```
+
+首次运行前复制 `.env.example` 为 `.env`，并生成 `APP_CRYPTO_KEY`（base64 32 字节）与 `JWT_SECRET`。
+`.env` 已在 `.gitignore` 中，不要提交。
+
+## 一键运行
 
 ```bash
 docker compose up -d --build
@@ -60,7 +77,21 @@ docker compose up -d --build
 # 演示账号：demo / Demo@2026（USER）；admin / Admin@2026（ADMIN）
 ```
 
-> 当前尚未实现；命令为交付目标。首次运行前复制 `.env.example` 为 `.env` 并生成密钥，见 [docs/11](docs/11_部署与交付指南.md)。
+> 单容器 + `./data` 卷；OCR 默认不安装（`INSTALL_OCR=false`），识别不可用时前端会提示手工录入。
+> 如需 OCR 运行时，设置 `INSTALL_OCR=true` 并重新构建；PaddleOCR 依赖体积较大，模型可用性需在目标机器确认。
+> 首次运行可执行 `.\scripts\start.ps1` 自动生成 `.env` 并等待健康检查。
+
+## 测试
+
+```bash
+pytest -q
+python scripts/evaluate_agent.py    # 80 例 Agent 评测
+python scripts/evaluate_ocr.py      # 3 版式 × 3 例解析器评测
+cd frontend && npm run build
+```
+
+> Agent/OCR 评测均为合成数据；OCR 当前评测的是解析器 fixture，不是 PaddleOCR 真机推理。
+> 所有医学阈值均为示例，需医学复核。
 
 ---
 

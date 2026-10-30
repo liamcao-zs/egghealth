@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from pydantic import Field, field_validator
 
@@ -16,6 +17,7 @@ class MetricInput(CamelModel):
     ref_upper: float | None = None
     ref_text: str | None = Field(default=None, max_length=80)
     raw_name: str | None = Field(default=None, max_length=200)
+    flag: Literal["H", "L", "N"] | None = None
     source_page: int | None = Field(default=None, ge=1, le=100)
     bbox: list[int] | None = None
     evidence: str | None = Field(default=None, max_length=2000)
@@ -77,6 +79,7 @@ class ReportMetricDTO(CamelModel):
     ref_upper: float | None
     ref_text: str | None
     flag: str
+    flag_overridden: bool
     source_page: int | None
     bbox: list[int] | None
     evidence: str | None

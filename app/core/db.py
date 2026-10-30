@@ -46,3 +46,13 @@ def init_db() -> None:
     from app.domain import models  # noqa: F401  (register all 15 tables)
 
     Base.metadata.create_all(bind=engine)
+    # shortcut: Lite schema add; use Alembic if schema versions grow.
+    with engine.begin() as connection:
+        columns = {
+            row[1]
+            for row in connection.exec_driver_sql("PRAGMA table_info(report_metric)")
+        }
+        if "flag_override" not in columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE report_metric ADD COLUMN flag_override VARCHAR(4)"
+            )

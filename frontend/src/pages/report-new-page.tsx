@@ -31,6 +31,7 @@ interface EditRow {
   valueText: string;
   refLower: string;
   refUpper: string;
+  flagOverride: "" | "H" | "L" | "N";
 }
 
 const GROUP_ORDER = [
@@ -73,6 +74,7 @@ function rowFromMetric(metric: ReportDetail["metrics"][number], indicator?: Indi
     valueText: metric.valueText ?? "",
     refLower: metric.refLower === null ? "" : String(metric.refLower),
     refUpper: metric.refUpper === null ? "" : String(metric.refUpper),
+    flagOverride: metric.flagOverridden ? (metric.flag as "H" | "L" | "N") : "",
   };
 }
 
@@ -179,6 +181,7 @@ export function ReportNewPage() {
       valueText: "",
       refLower: "",
       refUpper: "",
+      flagOverride: "",
     };
     setRows((current) => [...current, row]);
     setAddCode("");
@@ -237,6 +240,7 @@ export function ReportNewPage() {
         refLower: row.refLower.trim() === "" ? null : Number(row.refLower),
         refUpper: row.refUpper.trim() === "" ? null : Number(row.refUpper),
         refText: formatRef(row.refLower, row.refUpper),
+        flag: row.flagOverride || undefined,
       };
     });
     return {
@@ -274,6 +278,8 @@ export function ReportNewPage() {
       }
       await queryClient.invalidateQueries({ queryKey: ["reports", member.id] });
       await queryClient.invalidateQueries({ queryKey: ["members"] });
+      await queryClient.invalidateQueries({ queryKey: ["memberSummary", member.id] });
+      await queryClient.invalidateQueries({ queryKey: ["latestAssessment", member.id] });
       if (confirmAfter) {
         const result = await reportApi.confirm(report.id);
         await queryClient.invalidateQueries({ queryKey: ["report", report.id] });
@@ -530,10 +536,28 @@ export function ReportNewPage() {
                                 </div>
                               )}
                             </td>
-                            <td className={`text-sm ${flagClass}`}>
-                              {row.valueType === "TEXT"
-                                ? row.valueText || "—"
-                                : flagText(flag)}
+                            <td>
+                              <Select
+                                className={`h-8 text-sm ${flagClass}`}
+                                value={row.flagOverride}
+                                aria-label={`${row.name}状态`}
+                                onChange={(event) =>
+                                  updateRow(row.key, {
+                                    flagOverride: event.target.value as EditRow["flagOverride"],
+                                  })
+                                }
+                              >
+                                <option value="">
+                                  自动（
+                                  {row.valueType === "TEXT"
+                                    ? row.valueText || "待确认"
+                                    : flagText(flag)}
+                                  ）
+                                </option>
+                                <option value="H">偏高</option>
+                                <option value="L">偏低</option>
+                                <option value="N">正常</option>
+                              </Select>
                             </td>
                             <td>
                               <Button

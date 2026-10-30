@@ -139,6 +139,7 @@ export interface ReportMetric {
   refUpper: number | null;
   refText: string | null;
   flag: "H" | "L" | "N" | "UNKNOWN";
+  flagOverridden: boolean;
   sourcePage: number | null;
   bbox: number[] | null;
   evidence: string | null;
@@ -177,6 +178,7 @@ export interface MetricInput {
   refLower?: number | null;
   refUpper?: number | null;
   refText?: string | null;
+  flag?: "H" | "L" | "N" | null;
   rawName?: string | null;
   sourcePage?: number | null;
   bbox?: number[] | null;

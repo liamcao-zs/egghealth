@@ -19,6 +19,7 @@ import { ApiError, reportApi } from "../lib/api";
 import {
   categoryLabels,
   reportStatusLabels,
+  reportTypeLabels,
   sourceLabels,
 } from "../lib/utils";
 
@@ -35,6 +36,7 @@ export function ReportsPage() {
 
   const status = search.get("status") ?? "";
   const source = search.get("source") ?? "";
+  const reportType = search.get("type") ?? "";
   const dateFrom = search.get("from") ?? "";
   const dateTo = search.get("to") ?? "";
   const page = Number(search.get("page") ?? "0");
@@ -42,6 +44,7 @@ export function ReportsPage() {
   const params: Record<string, string> = { page: String(page), size: "20" };
   if (status) params.status = status;
   if (source) params.source = source;
+  if (reportType) params.reportType = reportType;
   if (dateFrom) params.from = dateFrom;
   if (dateTo) params.to = dateTo;
 
@@ -145,6 +148,22 @@ export function ReportsPage() {
               <option value="">全部</option>
               <option value="DRAFT">草稿</option>
               <option value="CONFIRMED">已确认</option>
+            </Select>
+          </label>
+          <label className="text-xs text-text-3">
+            类型
+            <Select
+              className="ml-2 inline-flex w-auto"
+              value={reportType}
+              onChange={(event) => setFilter("type", event.target.value)}
+              aria-label="筛选报告类型"
+            >
+              <option value="">全部</option>
+              {Object.entries(reportTypeLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </Select>
           </label>
           <label className="text-xs text-text-3">

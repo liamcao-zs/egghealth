@@ -9,11 +9,13 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.audit import audit
 from app.core.config import get_settings
 from app.core.errors import DomainError
+from app.core.files import delete_encrypted
 from app.core.time import age_from_birth_year, utc_now_iso
 from app.domain.models import (
     FamilyMember,
     HealthPlan,
     HealthPlanItem,
+    OcrJob,
     Report,
     ReportMetric,
     RiskAssessment,
@@ -114,7 +116,10 @@ class MemberService:
                 except (TypeError, ValueError):
                     number = None
                     text = metric.value_enc
-                if flag_for(number, text, metric.ref_lower, metric.ref_upper) in {"H", "L"}:
+                flag = metric.flag_override or flag_for(
+                    number, text, metric.ref_lower, metric.ref_upper
+                )
+                if flag in {"H", "L"}:
                     abnormal += 1
             report_dto = LatestReportDTO(
                 id=latest_report.id,
@@ -293,6 +298,8 @@ class MemberService:
                 except ValueError:
                     pass
             report.status = "VOID"
+        for job in self.db.scalars(select(OcrJob).where(OcrJob.member_id == member.id)):
+            delete_encrypted(job.file_path)
         for plan in self.db.scalars(select(HealthPlan).where(HealthPlan.member_id == member.id)):
             plan.status = "ARCHIVED"
 

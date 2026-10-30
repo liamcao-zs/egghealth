@@ -30,6 +30,7 @@ def list_reports(
     date_to: date | None = Query(default=None, alias="to"),
     status: Literal["DRAFT", "CONFIRMED"] | None = Query(default=None),
     source: Literal["MANUAL", "OCR"] | None = Query(default=None),
+    report_type: str | None = Query(default=None, alias="reportType"),
     page: int = Query(default=0, ge=0),
     size: int = Query(default=20, ge=1, le=100),
     user: AppUser = Depends(require_user),
@@ -42,6 +43,7 @@ def list_reports(
         date_to=date_to.isoformat() if date_to else None,
         status=status,
         source=source,
+        report_type=report_type,
         page=page,
         size=size,
     )
@@ -102,6 +104,16 @@ def confirm_report(
     db: Session = Depends(get_db),
 ):
     return ReportService(db).confirm(report_id, user.id, client_ip(request))
+
+
+@router.post("/reports/{report_id}/revisions", response_model=ReportDetail, status_code=201)
+def create_revision(
+    report_id: str,
+    request: Request,
+    user: AppUser = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    return ReportService(db).create_revision(report_id, user.id, client_ip(request))
 
 
 @router.delete("/reports/{report_id}", status_code=204)

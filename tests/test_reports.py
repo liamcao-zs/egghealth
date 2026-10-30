@@ -237,3 +237,48 @@ def test_flag_boundaries_and_units():
     assert value == 150
     assert unit == "g/L"
     assert uncertain is False
+
+
+def test_manual_flag_override_is_preserved(client, auth):
+    member = _member(client, auth)
+    body = _report_body(
+        metrics=[
+            {
+                "indicatorCode": "GLU_FASTING",
+                "value": 7.4,
+                "unit": "mmol/L",
+                "flag": "N",
+            }
+        ]
+    )
+    report = client.post(
+        f"/api/v1/members/{member['id']}/reports", json=body, headers=auth
+    ).json()
+    metric = report["metrics"][0]
+    assert metric["flag"] == "N"
+    assert metric["flagOverridden"] is True
+    assert report["abnormalCount"] == 0
+
+
+def test_confirmed_report_can_be_revised(client, auth):
+    member = _member(client, auth)
+    original = client.post(
+        f"/api/v1/members/{member['id']}/reports", json=_report_body(), headers=auth
+    ).json()
+    client.post(f"/api/v1/reports/{original['id']}/confirm", headers=auth)
+    revision = client.post(
+        f"/api/v1/reports/{original['id']}/revisions", headers=auth
+    )
+    assert revision.status_code == 201, revision.text
+    body = revision.json()
+    assert body["status"] == "DRAFT"
+    assert body["id"] != original["id"]
+    assert body["metricCount"] == 2
+    with engine.connect() as conn:
+        legacy = conn.execute(
+            text("SELECT supersedes_report_id FROM report WHERE id=:id"),
+            {"id": body["id"]},
+        ).scalar_one()
+    assert legacy == original["id"]
+    still = client.get(f"/api/v1/reports/{original['id']}", headers=auth)
+    assert still.json()["status"] == "CONFIRMED"

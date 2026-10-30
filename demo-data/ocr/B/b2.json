@@ -1,0 +1,35 @@
+{
+  "id": "B2",
+  "layout": "B",
+  "expected": [
+    {
+      "rawName": "肌酐",
+      "value": 90.0,
+      "unit": "µmol/L",
+      "refLower": 57.0,
+      "refUpper": 97.0
+    },
+    {
+      "rawName": "尿酸",
+      "value": 520.0,
+      "unit": "µmol/L",
+      "refLower": 208.0,
+      "refUpper": 428.0
+    },
+    {
+      "rawName": "甘油三酯",
+      "value": 2.6,
+      "unit": "mmol/L",
+      "refLower": 0.45,
+      "refUpper": 1.7
+    },
+    {
+      "rawName": "低密度脂蛋白胆固醇",
+      "value": 3.8,
+      "unit": "mmol/L",
+      "refLower": 1.5,
+      "refUpper": 3.4
+    }
+  ],
+  "note": "合成演示标注；不是真实患者报告。"
+}

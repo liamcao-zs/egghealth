@@ -255,6 +255,8 @@ export function OcrPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["reports", member.id] });
       await queryClient.invalidateQueries({ queryKey: ["members"] });
+      await queryClient.invalidateQueries({ queryKey: ["memberSummary", member.id] });
+      await queryClient.invalidateQueries({ queryKey: ["latestAssessment", member.id] });
       navigate(`/reports/${applied.reportId}`, { replace: true });
     } catch (applyError) {
       setError(

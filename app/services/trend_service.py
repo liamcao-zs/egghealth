@@ -85,7 +85,9 @@ class TrendService:
                 value = float(metric.value_enc)
             except (TypeError, ValueError):
                 continue
-            flag = flag_for(value, None, metric.ref_lower, metric.ref_upper)
+            flag = metric.flag_override or flag_for(
+                value, None, metric.ref_lower, metric.ref_upper
+            )
             points_by_code[indicator.code].append(
                 TrendPointDTO(
                     date=report.exam_date,

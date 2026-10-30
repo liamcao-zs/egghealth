@@ -346,6 +346,7 @@ RULES: list[dict] = [
                 {"fact": "data.lowConfidenceCount", "op": "gt", "value": 0},
                 {"fact": "data.unitMissing", "op": "gt", "value": 0},
                 {"fact": "data.rangeMissing", "op": "gt", "value": 0},
+                {"fact": "data.unitUncertainCount", "op": "gt", "value": 0},
                 {"fact": "data.duplicateConflicts", "op": "gt", "value": 0},
             ]
         },

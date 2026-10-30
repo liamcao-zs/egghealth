@@ -1,0 +1,35 @@
+{
+  "id": "B3",
+  "layout": "B",
+  "expected": [
+    {
+      "rawName": "血小板计数",
+      "value": 230.0,
+      "unit": "10^9/L",
+      "refLower": 125.0,
+      "refUpper": 350.0
+    },
+    {
+      "rawName": "天门冬氨酸氨基转移酶",
+      "value": 31.0,
+      "unit": "U/L",
+      "refLower": 15.0,
+      "refUpper": 40.0
+    },
+    {
+      "rawName": "γ-谷氨酰转肽酶",
+      "value": 42.0,
+      "unit": "U/L",
+      "refLower": 10.0,
+      "refUpper": 60.0
+    },
+    {
+      "rawName": "空腹血糖",
+      "value": 7.4,
+      "unit": "mmol/L",
+      "refLower": 3.9,
+      "refUpper": 6.1
+    }
+  ],
+  "note": "合成演示标注；不是真实患者报告。"
+}

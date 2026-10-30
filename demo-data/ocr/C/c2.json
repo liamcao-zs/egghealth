@@ -1,0 +1,28 @@
+{
+  "id": "C2",
+  "layout": "C",
+  "expected": [
+    {
+      "rawName": "收缩压",
+      "value": 152.0,
+      "unit": "mmHg",
+      "refLower": 90.0,
+      "refUpper": 139.0
+    },
+    {
+      "rawName": "舒张压",
+      "value": 95.0,
+      "unit": "mmHg",
+      "refLower": 60.0,
+      "refUpper": 89.0
+    },
+    {
+      "rawName": "尿酸",
+      "value": 520.0,
+      "unit": "µmol/L",
+      "refLower": 208.0,
+      "refUpper": 428.0
+    }
+  ],
+  "note": "合成演示标注；不是真实患者报告。"
+}

@@ -53,7 +53,7 @@ class CompareService:
                 if report is None:
                     continue
                 for metric in report.metrics:
-                    flag = flag_for(
+                    flag = metric.flag_override or flag_for(
                         float(metric.value_enc)
                         if _is_numeric(metric.value_enc)
                         else None,
@@ -111,7 +111,9 @@ class CompareService:
                 numeric = _is_numeric(metric.value_enc)
                 value = float(metric.value_enc) if numeric else None
                 text = None if numeric else metric.value_enc
-                flag = flag_for(value, text, metric.ref_lower, metric.ref_upper)
+                flag = metric.flag_override or flag_for(
+                    value, text, metric.ref_lower, metric.ref_upper
+                )
                 has_ref = metric.ref_lower is not None or metric.ref_upper is not None
                 values.append(
                     CompareValueDTO(

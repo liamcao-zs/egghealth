@@ -1,0 +1,28 @@
+{
+  "id": "A1",
+  "layout": "A",
+  "expected": [
+    {
+      "rawName": "空腹血糖",
+      "value": 7.4,
+      "unit": "mmol/L",
+      "refLower": 3.9,
+      "refUpper": 6.1
+    },
+    {
+      "rawName": "甘油三酯",
+      "value": 2.6,
+      "unit": "mmol/L",
+      "refLower": 0.45,
+      "refUpper": 1.7
+    },
+    {
+      "rawName": "丙氨酸氨基转移酶",
+      "value": 52.0,
+      "unit": "U/L",
+      "refLower": 9.0,
+      "refUpper": 50.0
+    }
+  ],
+  "note": "合成演示标注；不是真实患者报告。"
+}

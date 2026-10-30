@@ -165,6 +165,8 @@ export const reportApi = {
     }>(`/reports/${reportId}/confirm`, { method: "POST" }),
   remove: (reportId: string, confirmed = false) =>
     request<void>(`/reports/${reportId}?confirm=${confirmed}`, { method: "DELETE" }),
+  revise: (reportId: string) =>
+    request<ReportDetail>(`/reports/${reportId}/revisions`, { method: "POST" }),
   fileUrl: (reportId: string) => `${BASE}/reports/${reportId}/file`,
   file: async (reportId: string): Promise<Blob> => {
     const headers = new Headers();

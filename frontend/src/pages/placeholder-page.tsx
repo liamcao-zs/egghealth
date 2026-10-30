@@ -1,23 +1,5 @@
 import { EmptyState, PageHeader } from "../components/ui";
 
-export function PlaceholderPage({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <>
-      <PageHeader title={title} description={description} />
-      <EmptyState
-        title="该模块正在接入"
-        description="主流程骨架已可用。完成下一阶段后，这里会显示真实数据与操作。"
-      />
-    </>
-  );
-}
-
 export function ForbiddenPage() {
   return (
     <>

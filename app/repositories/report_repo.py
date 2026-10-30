@@ -36,6 +36,7 @@ class ReportRepository:
         date_to: str | None,
         status: str | None,
         source: str | None,
+        report_type: str | None,
         page: int,
         size: int,
     ) -> tuple[list[Report], int]:
@@ -48,6 +49,8 @@ class ReportRepository:
             conditions.append(Report.status == status)
         if source:
             conditions.append(Report.source == source)
+        if report_type:
+            conditions.append(Report.report_type == report_type)
         base = select(Report).where(*conditions)
         total = int(self.db.scalar(select(func.count()).select_from(base.subquery())) or 0)
         rows = list(

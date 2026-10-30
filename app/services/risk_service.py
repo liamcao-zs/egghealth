@@ -194,6 +194,7 @@ class RiskService:
                     "rangeMissing": facts.data.range_missing,
                     "lowConfidence": facts.data.low_confidence_count,
                     "duplicateConflicts": facts.data.duplicate_conflicts,
+                    "unitUncertain": facts.data.unit_uncertain_count,
                     "completeness": facts.data.completeness,
                 },
                 "dataQualityFindings": [

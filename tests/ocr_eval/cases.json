@@ -1,0 +1,1309 @@
+[
+  {
+    "id": "A1",
+    "layout": "A",
+    "image": "A/a1.png",
+    "blocks": [
+      {
+        "text": "项目",
+        "bbox": [
+          40,
+          100,
+          100,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "结果",
+        "bbox": [
+          380,
+          100,
+          440,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "单位",
+        "bbox": [
+          520,
+          100,
+          580,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "参考范围",
+        "bbox": [
+          660,
+          100,
+          720,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "提示",
+        "bbox": [
+          860,
+          100,
+          920,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "空腹血糖",
+        "bbox": [
+          40,
+          160,
+          100,
+          184
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "7.4",
+        "bbox": [
+          380,
+          160,
+          440,
+          184
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "mmol/L",
+        "bbox": [
+          520,
+          160,
+          604,
+          184
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "3.9-6.1",
+        "bbox": [
+          660,
+          160,
+          758,
+          184
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          160,
+          920,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "甘油三酯",
+        "bbox": [
+          40,
+          230,
+          100,
+          254
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "2.6",
+        "bbox": [
+          380,
+          230,
+          440,
+          254
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "mmol/L",
+        "bbox": [
+          520,
+          230,
+          604,
+          254
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "0.45-1.7",
+        "bbox": [
+          660,
+          230,
+          772,
+          254
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          230,
+          920,
+          254
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "丙氨酸氨基转移酶",
+        "bbox": [
+          40,
+          300,
+          152,
+          324
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "52",
+        "bbox": [
+          380,
+          300,
+          440,
+          324
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "U/L",
+        "bbox": [
+          520,
+          300,
+          580,
+          324
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "9-50",
+        "bbox": [
+          660,
+          300,
+          720,
+          324
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          300,
+          920,
+          324
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "空腹血糖",
+        "value": 7.4,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "rawName": "甘油三酯",
+        "value": 2.6,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "rawName": "丙氨酸氨基转移酶",
+        "value": 52.0,
+        "unit": "U/L",
+        "refLower": 9.0,
+        "refUpper": 50.0
+      }
+    ]
+  },
+  {
+    "id": "A2",
+    "layout": "A",
+    "image": "A/a2.png",
+    "blocks": [
+      {
+        "text": "项目",
+        "bbox": [
+          40,
+          100,
+          100,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "结果",
+        "bbox": [
+          380,
+          100,
+          440,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "单位",
+        "bbox": [
+          520,
+          100,
+          580,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "参考范围",
+        "bbox": [
+          660,
+          100,
+          720,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "提示",
+        "bbox": [
+          860,
+          100,
+          920,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "白细胞计数",
+        "bbox": [
+          40,
+          160,
+          110,
+          184
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "6.2",
+        "bbox": [
+          380,
+          160,
+          440,
+          184
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "10^9/L",
+        "bbox": [
+          520,
+          160,
+          604,
+          184
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "3.5-9.5",
+        "bbox": [
+          660,
+          160,
+          758,
+          184
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          160,
+          920,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "血红蛋白",
+        "bbox": [
+          40,
+          230,
+          100,
+          254
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "148",
+        "bbox": [
+          380,
+          230,
+          440,
+          254
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "g/L",
+        "bbox": [
+          520,
+          230,
+          580,
+          254
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "130-175",
+        "bbox": [
+          660,
+          230,
+          758,
+          254
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          230,
+          920,
+          254
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "血小板计数",
+        "bbox": [
+          40,
+          300,
+          110,
+          324
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "230",
+        "bbox": [
+          380,
+          300,
+          440,
+          324
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "10^9/L",
+        "bbox": [
+          520,
+          300,
+          604,
+          324
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "125-350",
+        "bbox": [
+          660,
+          300,
+          758,
+          324
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          300,
+          920,
+          324
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "白细胞计数",
+        "value": 6.2,
+        "unit": "10^9/L",
+        "refLower": 3.5,
+        "refUpper": 9.5
+      },
+      {
+        "rawName": "血红蛋白",
+        "value": 148.0,
+        "unit": "g/L",
+        "refLower": 130.0,
+        "refUpper": 175.0
+      },
+      {
+        "rawName": "血小板计数",
+        "value": 230.0,
+        "unit": "10^9/L",
+        "refLower": 125.0,
+        "refUpper": 350.0
+      }
+    ]
+  },
+  {
+    "id": "A3",
+    "layout": "A",
+    "image": "A/a3.png",
+    "blocks": [
+      {
+        "text": "项目",
+        "bbox": [
+          40,
+          100,
+          100,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "结果",
+        "bbox": [
+          380,
+          100,
+          440,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "单位",
+        "bbox": [
+          520,
+          100,
+          580,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "参考范围",
+        "bbox": [
+          660,
+          100,
+          720,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "提示",
+        "bbox": [
+          860,
+          100,
+          920,
+          124
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "总胆固醇",
+        "bbox": [
+          40,
+          160,
+          100,
+          184
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "5.6",
+        "bbox": [
+          380,
+          160,
+          440,
+          184
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "mmol/L",
+        "bbox": [
+          520,
+          160,
+          604,
+          184
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "2.8-5.2",
+        "bbox": [
+          660,
+          160,
+          758,
+          184
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          160,
+          920,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "低密度脂蛋白胆固醇",
+        "bbox": [
+          40,
+          230,
+          166,
+          254
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "3.8",
+        "bbox": [
+          380,
+          230,
+          440,
+          254
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "mmol/L",
+        "bbox": [
+          520,
+          230,
+          604,
+          254
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "1.5-3.4",
+        "bbox": [
+          660,
+          230,
+          758,
+          254
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          230,
+          920,
+          254
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "尿酸",
+        "bbox": [
+          40,
+          300,
+          100,
+          324
+        ],
+        "confidence": 0.96,
+        "page": 1
+      },
+      {
+        "text": "520",
+        "bbox": [
+          380,
+          300,
+          440,
+          324
+        ],
+        "confidence": 0.95,
+        "page": 1
+      },
+      {
+        "text": "µmol/L",
+        "bbox": [
+          520,
+          300,
+          604,
+          324
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "208-428",
+        "bbox": [
+          660,
+          300,
+          758,
+          324
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "↑",
+        "bbox": [
+          860,
+          300,
+          920,
+          324
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "总胆固醇",
+        "value": 5.6,
+        "unit": "mmol/L",
+        "refLower": 2.8,
+        "refUpper": 5.2
+      },
+      {
+        "rawName": "低密度脂蛋白胆固醇",
+        "value": 3.8,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      },
+      {
+        "rawName": "尿酸",
+        "value": 520.0,
+        "unit": "µmol/L",
+        "refLower": 208.0,
+        "refUpper": 428.0
+      }
+    ]
+  },
+  {
+    "id": "B1",
+    "layout": "B",
+    "image": "B/b1.png",
+    "blocks": [
+      {
+        "text": "血常规",
+        "bbox": [
+          40,
+          110,
+          100,
+          134
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "白细胞计数 6.2 10^9/L 3.5-9.5",
+        "bbox": [
+          50,
+          160,
+          386,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "血红蛋白 148 g/L 130-175",
+        "bbox": [
+          50,
+          202,
+          330,
+          226
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "肝功能",
+        "bbox": [
+          40,
+          244,
+          100,
+          268
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "丙氨酸氨基转移酶 52 U/L 9-50 ↑",
+        "bbox": [
+          50,
+          294,
+          358,
+          318
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "白细胞计数",
+        "value": 6.2,
+        "unit": "10^9/L",
+        "refLower": 3.5,
+        "refUpper": 9.5
+      },
+      {
+        "rawName": "血红蛋白",
+        "value": 148.0,
+        "unit": "g/L",
+        "refLower": 130.0,
+        "refUpper": 175.0
+      },
+      {
+        "rawName": "丙氨酸氨基转移酶",
+        "value": 52.0,
+        "unit": "U/L",
+        "refLower": 9.0,
+        "refUpper": 50.0
+      }
+    ]
+  },
+  {
+    "id": "B2",
+    "layout": "B",
+    "image": "B/b2.png",
+    "blocks": [
+      {
+        "text": "肾功能",
+        "bbox": [
+          40,
+          110,
+          100,
+          134
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "肌酐 90 µmol/L 57-97",
+        "bbox": [
+          50,
+          160,
+          302,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "尿酸 520 µmol/L 208-428 ↑",
+        "bbox": [
+          50,
+          202,
+          372,
+          226
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "血脂",
+        "bbox": [
+          40,
+          244,
+          100,
+          268
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "甘油三酯 2.6 mmol/L 0.45-1.7 ↑",
+        "bbox": [
+          50,
+          294,
+          414,
+          318
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "低密度脂蛋白胆固醇 3.8 mmol/L 1.5-3.4 ↑",
+        "bbox": [
+          50,
+          336,
+          470,
+          360
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "肌酐",
+        "value": 90.0,
+        "unit": "µmol/L",
+        "refLower": 57.0,
+        "refUpper": 97.0
+      },
+      {
+        "rawName": "尿酸",
+        "value": 520.0,
+        "unit": "µmol/L",
+        "refLower": 208.0,
+        "refUpper": 428.0
+      },
+      {
+        "rawName": "甘油三酯",
+        "value": 2.6,
+        "unit": "mmol/L",
+        "refLower": 0.45,
+        "refUpper": 1.7
+      },
+      {
+        "rawName": "低密度脂蛋白胆固醇",
+        "value": 3.8,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ]
+  },
+  {
+    "id": "B3",
+    "layout": "B",
+    "image": "B/b3.png",
+    "blocks": [
+      {
+        "text": "血常规",
+        "bbox": [
+          40,
+          110,
+          100,
+          134
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "血小板计数 230 10^9/L 125-350",
+        "bbox": [
+          50,
+          160,
+          386,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "肝功能",
+        "bbox": [
+          40,
+          202,
+          100,
+          226
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "天门冬氨酸氨基转移酶 31 U/L 15-40",
+        "bbox": [
+          50,
+          252,
+          372,
+          276
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "γ-谷氨酰转肽酶 42 U/L 10-60",
+        "bbox": [
+          50,
+          294,
+          344,
+          318
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "血糖",
+        "bbox": [
+          40,
+          336,
+          100,
+          360
+        ],
+        "confidence": 0.94,
+        "page": 1
+      },
+      {
+        "text": "空腹血糖 7.4 mmol/L 3.9-6.1 ↑",
+        "bbox": [
+          50,
+          386,
+          400,
+          410
+        ],
+        "confidence": 0.9,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "血小板计数",
+        "value": 230.0,
+        "unit": "10^9/L",
+        "refLower": 125.0,
+        "refUpper": 350.0
+      },
+      {
+        "rawName": "天门冬氨酸氨基转移酶",
+        "value": 31.0,
+        "unit": "U/L",
+        "refLower": 15.0,
+        "refUpper": 40.0
+      },
+      {
+        "rawName": "γ-谷氨酰转肽酶",
+        "value": 42.0,
+        "unit": "U/L",
+        "refLower": 10.0,
+        "refUpper": 60.0
+      },
+      {
+        "rawName": "空腹血糖",
+        "value": 7.4,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      }
+    ]
+  },
+  {
+    "id": "C1",
+    "layout": "C",
+    "image": "C/c1.png",
+    "blocks": [
+      {
+        "text": "体检报告（手机拍照 / 无框线，合成演示）",
+        "bbox": [
+          50,
+          40,
+          344,
+          64
+        ],
+        "confidence": 0.99,
+        "page": 1
+      },
+      {
+        "text": "姓名 陈默 男 38岁 2026-10-12",
+        "bbox": [
+          50,
+          90,
+          358,
+          114
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "空腹血糖 7.4 mmol/L 3.9-6.1 ↑",
+        "bbox": [
+          60,
+          160,
+          410,
+          184
+        ],
+        "confidence": 0.88,
+        "page": 1
+      },
+      {
+        "text": "甘油三酯 2.6 mmol/L <1.7 ↑",
+        "bbox": [
+          60,
+          230,
+          368,
+          254
+        ],
+        "confidence": 0.68,
+        "page": 1
+      },
+      {
+        "text": "丙氨酸氨基转移酶 52 U/L 9-50 ↑",
+        "bbox": [
+          60,
+          300,
+          368,
+          324
+        ],
+        "confidence": 0.86,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "空腹血糖",
+        "value": 7.4,
+        "unit": "mmol/L",
+        "refLower": 3.9,
+        "refUpper": 6.1
+      },
+      {
+        "rawName": "甘油三酯",
+        "value": 2.6,
+        "unit": "mmol/L",
+        "refLower": null,
+        "refUpper": 1.7
+      },
+      {
+        "rawName": "丙氨酸氨基转移酶",
+        "value": 52.0,
+        "unit": "U/L",
+        "refLower": 9.0,
+        "refUpper": 50.0
+      }
+    ]
+  },
+  {
+    "id": "C2",
+    "layout": "C",
+    "image": "C/c2.png",
+    "blocks": [
+      {
+        "text": "体检报告（手机拍照 / 无框线，合成演示）",
+        "bbox": [
+          50,
+          40,
+          344,
+          64
+        ],
+        "confidence": 0.99,
+        "page": 1
+      },
+      {
+        "text": "姓名 陈默 男 38岁 2026-10-12",
+        "bbox": [
+          50,
+          90,
+          358,
+          114
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "收缩压 152 mmHg 90-139 ↑",
+        "bbox": [
+          60,
+          160,
+          354,
+          184
+        ],
+        "confidence": 0.9,
+        "page": 1
+      },
+      {
+        "text": "舒张压 95 mmHg 60-89 ↑",
+        "bbox": [
+          60,
+          230,
+          326,
+          254
+        ],
+        "confidence": 0.84,
+        "page": 1
+      },
+      {
+        "text": "尿酸 520 µmol/L 208-428 ↑",
+        "bbox": [
+          60,
+          300,
+          382,
+          324
+        ],
+        "confidence": 0.72,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "收缩压",
+        "value": 152.0,
+        "unit": "mmHg",
+        "refLower": 90.0,
+        "refUpper": 139.0
+      },
+      {
+        "rawName": "舒张压",
+        "value": 95.0,
+        "unit": "mmHg",
+        "refLower": 60.0,
+        "refUpper": 89.0
+      },
+      {
+        "rawName": "尿酸",
+        "value": 520.0,
+        "unit": "µmol/L",
+        "refLower": 208.0,
+        "refUpper": 428.0
+      }
+    ]
+  },
+  {
+    "id": "C3",
+    "layout": "C",
+    "image": "C/c3.png",
+    "blocks": [
+      {
+        "text": "体检报告（手机拍照 / 无框线，合成演示）",
+        "bbox": [
+          50,
+          40,
+          344,
+          64
+        ],
+        "confidence": 0.99,
+        "page": 1
+      },
+      {
+        "text": "姓名 陈默 男 38岁 2026-10-12",
+        "bbox": [
+          50,
+          90,
+          358,
+          114
+        ],
+        "confidence": 0.93,
+        "page": 1
+      },
+      {
+        "text": "血红蛋白 108 g/L 115-150 ↓",
+        "bbox": [
+          60,
+          160,
+          368,
+          184
+        ],
+        "confidence": 0.8,
+        "page": 1
+      },
+      {
+        "text": "总胆固醇 6.4 mmol/L 2.8-5.2 ↑",
+        "bbox": [
+          60,
+          230,
+          410,
+          254
+        ],
+        "confidence": 0.76,
+        "page": 1
+      },
+      {
+        "text": "低密度脂蛋白胆固醇 4.0 mmol/L 1.5-3.4 ↑",
+        "bbox": [
+          60,
+          300,
+          480,
+          324
+        ],
+        "confidence": 0.92,
+        "page": 1
+      }
+    ],
+    "expected": [
+      {
+        "rawName": "血红蛋白",
+        "value": 108.0,
+        "unit": "g/L",
+        "refLower": 115.0,
+        "refUpper": 150.0
+      },
+      {
+        "rawName": "总胆固醇",
+        "value": 6.4,
+        "unit": "mmol/L",
+        "refLower": 2.8,
+        "refUpper": 5.2
+      },
+      {
+        "rawName": "低密度脂蛋白胆固醇",
+        "value": 4.0,
+        "unit": "mmol/L",
+        "refLower": 1.5,
+        "refUpper": 3.4
+      }
+    ]
+  }
+]
