@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { MemberAvatar, RiskBadge } from "../components/domain/common";
+import { FamilyCompare } from "../components/domain/family-compare";
 import {
   Button,
   ConfirmDialog,
@@ -223,6 +224,8 @@ export function MembersPage() {
           </table>
         </div>
       )}
+
+      {members.length >= 2 ? <FamilyCompare members={members} /> : null}
 
       <MemberDialog
         open={dialogOpen}

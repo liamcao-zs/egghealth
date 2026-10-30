@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.time import utc_now_iso
 from app.agents.conditions import parse_condition
+from app.articles_data import ARTICLES
 from app.domain.models import (
+    Article,
     FamilyMember,
     Indicator,
     ReferenceRange,
@@ -246,6 +248,28 @@ def seed_demo_reports(db: Session) -> None:
     db.commit()
 
 
+def seed_articles(db: Session) -> None:
+    existing = {item.slug for item in db.scalars(select(Article))}
+    for article in ARTICLES:
+        if article["slug"] in existing:
+            continue
+        db.add(
+            Article(
+                slug=article["slug"],
+                title=article["title"],
+                summary=article["summary"],
+                content_md=article["content_md"],
+                category=article["category"],
+                tags_json=json.dumps(article.get("tags", []), ensure_ascii=False),
+                status="PUBLISHED",
+                published_at="2026-10-01T00:00:00Z",
+                created_at=utc_now_iso(),
+                updated_at=utc_now_iso(),
+            )
+        )
+    db.commit()
+
+
 def seed_demo_assessments(db: Session) -> None:
     settings = get_settings()
     if not settings.demo_data:
@@ -287,11 +311,62 @@ def seed_demo_assessments(db: Session) -> None:
             db.rollback()
 
 
+def seed_demo_plans(db: Session) -> None:
+    settings = get_settings()
+    if not settings.demo_data:
+        return
+    from datetime import date, timedelta
+
+    from app.domain.models import AppUser, HealthPlan, RiskAssessment
+    from app.services.plan_service import PlanService
+
+    demo = db.scalar(select(AppUser).where(AppUser.username == "demo"))
+    if demo is None:
+        return
+    members = list(
+        db.scalars(
+            select(FamilyMember).where(
+                FamilyMember.owner_id == demo.id,
+                FamilyMember.status == "ACTIVE",
+            )
+        )
+    )
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    for member in members:
+        assessment = db.scalar(
+            select(RiskAssessment)
+            .where(RiskAssessment.member_id == member.id)
+            .order_by(RiskAssessment.created_at.desc())
+            .limit(1)
+        )
+        if assessment is None:
+            continue
+        existing = db.scalar(
+            select(HealthPlan).where(
+                HealthPlan.member_id == member.id,
+                HealthPlan.week_start == week_start.isoformat(),
+                HealthPlan.status != "ARCHIVED",
+            )
+        )
+        if existing is not None:
+            continue
+        try:
+            PlanService(db).generate(
+                member.id, demo.id, assessment.id, week_start, force=False
+            )
+        except Exception:
+            logger.exception("demo plan failed member=%s", member.id)
+            db.rollback()
+
+
 def seed_all(db: Session) -> None:
     seed_users(db)
     seed_indicators(db)
     seed_rules(db)
+    seed_articles(db)
     seed_demo_members(db)
     seed_demo_reports(db)
     seed_demo_assessments(db)
+    seed_demo_plans(db)
     logger.info("seed complete")

@@ -53,6 +53,59 @@ class MemberUpdate(CamelModel):
         return value
 
 
+class CompareValueDTO(CamelModel):
+    member_id: str
+    value: float | None
+    date: str | None
+    flag: str
+    ref_lower: float | None
+    ref_upper: float | None
+    applicable: bool
+
+
+class CompareRowDTO(CamelModel):
+    indicator_code: str
+    indicator_name: str
+    unit: str
+    values: list[CompareValueDTO]
+
+
+class CompareResponseDTO(CamelModel):
+    codes: list[str]
+    members: list[dict]
+    rows: list[CompareRowDTO]
+
+
+class LatestReportDTO(CamelModel):
+    id: str
+    exam_date: str
+    metric_count: int
+    abnormal_count: int
+
+
+class LatestAssessmentDTO(CamelModel):
+    id: str
+    overall_level: str
+    critical: bool
+    needs_review: bool
+    confidence: float
+    created_at: str
+
+
+class PlanTodayDTO(CamelModel):
+    plan_id: str
+    done: int
+    total: int
+
+
+class MemberSummaryDTO(CamelModel):
+    member: dict
+    latest_report: LatestReportDTO | None
+    latest_assessment: LatestAssessmentDTO | None
+    counts: dict
+    plan_today: PlanTodayDTO | None
+
+
 class MemberDTO(CamelModel):
     id: str
     name: str

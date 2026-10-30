@@ -249,3 +249,26 @@ def test_unknown_unit_is_unknown_not_normal(client, auth):
     result = _confirm(client, auth, report["id"])
     assert result["overallLevel"] == "UNKNOWN"
     assert result["needsReview"] is True
+
+
+def test_enabled_admin_advice_overrides_action_text(client, auth, admin_headers):
+    created = client.post(
+        "/api/v1/admin/advice",
+        json={
+            "level": "REVISIT",
+            "title": "复查建议",
+            "bodyMd": "这是后台维护的复查建议，请携带既往报告。",
+        },
+        headers=admin_headers,
+    )
+    assert created.status_code == 201, created.text
+    member = _member(client, auth)
+    report = _draft(client, auth, member["id"], _glucose(7.4))
+    result = _confirm(client, auth, report["id"])
+    assessment = client.get(
+        f"/api/v1/assessments/{result['assessmentId']}", headers=auth
+    ).json()
+    finding = next(
+        item for item in assessment["findings"] if item["ruleCode"] == "GLU_FASTING_7_11"
+    )
+    assert finding["action"] == "这是后台维护的复查建议，请携带既往报告。"

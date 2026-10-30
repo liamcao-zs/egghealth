@@ -10,7 +10,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, health, indicators, members, ocr, reports, risk, trends
+from app.api import (
+    admin,
+    articles,
+    auth,
+    health,
+    indicators,
+    members,
+    ocr,
+    plans,
+    reports,
+    risk,
+    trends,
+)
 from app.core.config import get_settings
 from app.core.db import SessionLocal, init_db
 from app.core.errors import install_error_handlers
@@ -81,6 +93,9 @@ def create_app() -> FastAPI:
     app.include_router(ocr.router, prefix="/api/v1")
     app.include_router(trends.router, prefix="/api/v1")
     app.include_router(risk.router, prefix="/api/v1")
+    app.include_router(plans.router, prefix="/api/v1")
+    app.include_router(articles.router, prefix="/api/v1")
+    app.include_router(admin.router, prefix="/api/v1")
 
     if FRONTEND_DIST.exists():
         assets = FRONTEND_DIST / "assets"

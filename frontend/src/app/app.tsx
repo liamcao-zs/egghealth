@@ -2,13 +2,14 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./app-shell";
 import { useAuth } from "./auth-context";
 import { MemberProvider } from "./member-context";
-import {
-  AdminAdvicePage,
-  AdminAuditPage,
-  AdminIndicatorsPage,
-  AdminRulesPage,
-} from "../pages/admin-placeholder";
+import { AdminAdvicePage } from "../pages/admin-advice-page";
+import { AdminAuditPage } from "../pages/admin-audit-page";
+import { AdminIndicatorsPage } from "../pages/admin-indicators-page";
+import { AdminRulesPage } from "../pages/admin-rules-page";
+import { ArticlePage } from "../pages/article-page";
+import { KnowledgePage } from "../pages/knowledge-page";
 import { LoginPage } from "../pages/login-page";
+import { PlanPage } from "../pages/plan-page";
 import { MembersPage } from "../pages/members-page";
 import { OcrPage } from "../pages/ocr-page";
 import { OverviewPage } from "../pages/overview-page";
@@ -17,11 +18,7 @@ import { ReportNewPage } from "../pages/report-new-page";
 import { ReportsPage } from "../pages/reports-page";
 import { RiskPage } from "../pages/risk-page";
 import { TrendsPage } from "../pages/trends-page";
-import {
-  ForbiddenPage,
-  NotFoundPage,
-  PlaceholderPage,
-} from "../pages/placeholder-page";
+import { ForbiddenPage, NotFoundPage } from "../pages/placeholder-page";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -136,29 +133,24 @@ export function App() {
           path="members/:memberId/plan"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="健康计划"
-                description="依据最新评估生成 7 天饮食与运动计划。"
-              />
+              <PlanPage />
             </UserOnly>
           }
         />
         <Route
           path="knowledge"
           element={
-            <PlaceholderPage
-              title="科普知识"
-              description="与体检指标相关的阅读材料，不构成诊断建议。"
-            />
+            <UserOnly>
+              <KnowledgePage />
+            </UserOnly>
           }
         />
         <Route
           path="knowledge/:slug"
           element={
-            <PlaceholderPage
-              title="科普文章"
-              description="阅读指标解释、常见误区与复查建议。"
-            />
+            <UserOnly>
+              <ArticlePage />
+            </UserOnly>
           }
         />
         <Route

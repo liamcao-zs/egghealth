@@ -20,6 +20,66 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface MemberSummary {
+  member: { id: string; name: string };
+  latestReport: {
+    id: string;
+    examDate: string;
+    metricCount: number;
+    abnormalCount: number;
+  } | null;
+  latestAssessment: {
+    id: string;
+    overallLevel: string;
+    critical: boolean;
+    needsReview: boolean;
+    confidence: number;
+    createdAt: string;
+  } | null;
+  counts: { reports: number; assessments: number; plans: number };
+  planToday: { planId: string; done: number; total: number } | null;
+}
+
+export interface CompareValue {
+  memberId: string;
+  value: number | null;
+  date: string | null;
+  flag: string;
+  refLower: number | null;
+  refUpper: number | null;
+  applicable: boolean;
+}
+
+export interface CompareRow {
+  indicatorCode: string;
+  indicatorName: string;
+  unit: string;
+  values: CompareValue[];
+}
+
+export interface CompareResponse {
+  codes: string[];
+  members: Array<{ id: string; name: string }>;
+  rows: CompareRow[];
+}
+
+export interface AdminRange {
+  id: string;
+  indicatorId: string;
+  sex: string;
+  ageMin: number;
+  ageMax: number;
+  pregnancy: string;
+  lower: number | null;
+  upper: number | null;
+  lowerInclusive: boolean;
+  upperInclusive: boolean;
+  unit: string;
+  source: string | null;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+}
+
 export interface Member {
   id: string;
   name: string;
@@ -353,6 +413,15 @@ export interface AdminRule {
   sourceRef: string | null;
   enabled: boolean;
   hitCount: number;
+}
+
+export interface AdminStats {
+  members: number;
+  reports: number;
+  assessments: number;
+  ocrSuccessRate: number;
+  needsReview: number;
+  topRules: Array<{ code: string; count: number }>;
 }
 
 export interface AuditLogEntry {

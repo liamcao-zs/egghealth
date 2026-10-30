@@ -1,12 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 import { MemberAvatar, RiskBadge } from "../components/domain/common";
-import { Button, EmptyState, PageHeader, Tag } from "../components/ui";
+import { Button, EmptyState, PageHeader, Skeleton, Tag } from "../components/ui";
 import { useMember } from "../app/member-context";
+import { memberApi } from "../lib/api";
 import { ageLabel, relationLabels, sexLabels } from "../lib/utils";
 
 export function OverviewPage() {
   const { currentMember, loading } = useMember();
   const navigate = useNavigate();
+  const summary = useQuery({
+    queryKey: ["memberSummary", currentMember?.id],
+    queryFn: () => memberApi.summary(currentMember!.id),
+    enabled: Boolean(currentMember),
+  });
 
   if (loading) {
     return <p className="text-sm text-text-2">正在加载家庭成员…</p>;
@@ -100,6 +107,105 @@ export function OverviewPage() {
           </p>
         </div>
       </section>
+
+      {summary.isLoading ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
+          <Skeleton className="h-32 rounded-card" />
+        </div>
+      ) : summary.data ? (
+        <section className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="rounded-card border border-line p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-text">最新报告</p>
+              {summary.data.latestReport ? (
+                <Tag>{summary.data.latestReport.metricCount} 项</Tag>
+              ) : null}
+            </div>
+            {summary.data.latestReport ? (
+              <>
+                <p className="mt-2 text-lg font-medium text-text">
+                  {summary.data.latestReport.examDate}
+                </p>
+                <p className="mt-1 text-sm text-text-2">
+                  {summary.data.latestReport.abnormalCount} 项超出参考区间
+                </p>
+                <Button
+                  variant="text"
+                  className="mt-2 px-0"
+                  onClick={() =>
+                    navigate(`/reports/${summary.data!.latestReport!.id}`)
+                  }
+                >
+                  查看报告
+                </Button>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-text-2">
+                还没有报告。录入后这里会显示摘要。
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-card border border-line p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-text">最新风险</p>
+              {summary.data.latestAssessment ? (
+                <RiskBadge level={summary.data.latestAssessment.overallLevel} />
+              ) : (
+                <Tag>未评估</Tag>
+              )}
+            </div>
+            {summary.data.latestAssessment ? (
+              <>
+                <p className="mt-2 text-sm text-text-2">
+                  置信度 {Math.round(summary.data.latestAssessment.confidence * 100)}%
+                  {summary.data.latestAssessment.needsReview ? " · 待复核" : ""}
+                </p>
+                <Button
+                  variant="text"
+                  className="mt-2 px-0"
+                  onClick={() => navigate(`/members/${currentMember.id}/risk`)}
+                >
+                  查看风险与判定依据
+                </Button>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-text-2">
+                确认报告后自动生成风险评估。
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-card border border-line p-5">
+            <p className="text-sm font-medium text-text">今日计划</p>
+            {summary.data.planToday ? (
+              <>
+                <p className="mt-2 text-3xl font-medium text-text">
+                  {summary.data.planToday.done}
+                  <span className="text-base font-normal text-text-3">
+                    {" "}
+                    / {summary.data.planToday.total}
+                  </span>
+                </p>
+                <p className="mt-1 text-sm text-text-2">今天的饮食与运动完成情况</p>
+                <Button
+                  variant="text"
+                  className="mt-2 px-0"
+                  onClick={() => navigate(`/members/${currentMember.id}/plan`)}
+                >
+                  查看计划
+                </Button>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-text-2">
+                本周还没有计划。先生成风险评估，再制定计划。
+              </p>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {currentMember.reportCount === 0 ? (
         <div className="mt-4">

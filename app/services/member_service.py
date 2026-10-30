@@ -1,18 +1,35 @@
 from __future__ import annotations
 
+from datetime import date, timedelta
 from pathlib import Path
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.audit import audit
 from app.core.config import get_settings
 from app.core.errors import DomainError
 from app.core.time import age_from_birth_year, utc_now_iso
-from app.domain.models import FamilyMember, HealthPlan, Report
+from app.domain.models import (
+    FamilyMember,
+    HealthPlan,
+    HealthPlanItem,
+    Report,
+    ReportMetric,
+    RiskAssessment,
+)
+from app.domain.values import flag_for
 from app.repositories.member_repo import MemberRepository
 from app.schemas.common import Page
-from app.schemas.member import MemberCreate, MemberDTO, MemberUpdate
+from app.schemas.member import (
+    LatestAssessmentDTO,
+    LatestReportDTO,
+    MemberCreate,
+    MemberDTO,
+    MemberSummaryDTO,
+    MemberUpdate,
+    PlanTodayDTO,
+)
 
 
 def _to_float(value: str | None) -> float | None:
@@ -77,6 +94,101 @@ class MemberService:
 
     def get(self, member_id: str, owner_id: str) -> MemberDTO:
         return self._dto(self.get_owned(member_id, owner_id))
+
+    def summary(self, member_id: str, owner_id: str) -> MemberSummaryDTO:
+        member = self.get_owned(member_id, owner_id)
+        latest_report = self.db.scalar(
+            select(Report)
+            .where(Report.member_id == member.id, Report.status == "CONFIRMED")
+            .order_by(Report.exam_date.desc(), Report.created_at.desc())
+            .limit(1)
+            .options(selectinload(Report.metrics).selectinload(ReportMetric.indicator))
+        )
+        report_dto = None
+        if latest_report is not None:
+            abnormal = 0
+            for metric in latest_report.metrics:
+                try:
+                    number = float(metric.value_enc)
+                    text = None
+                except (TypeError, ValueError):
+                    number = None
+                    text = metric.value_enc
+                if flag_for(number, text, metric.ref_lower, metric.ref_upper) in {"H", "L"}:
+                    abnormal += 1
+            report_dto = LatestReportDTO(
+                id=latest_report.id,
+                exam_date=latest_report.exam_date,
+                metric_count=len(latest_report.metrics),
+                abnormal_count=abnormal,
+            )
+        latest_assessment = self.db.scalar(
+            select(RiskAssessment)
+            .where(RiskAssessment.member_id == member.id)
+            .order_by(RiskAssessment.created_at.desc())
+            .limit(1)
+        )
+        assessment_dto = (
+            LatestAssessmentDTO(
+                id=latest_assessment.id,
+                overall_level=latest_assessment.overall_level,
+                critical=bool(latest_assessment.critical),
+                needs_review=bool(latest_assessment.needs_review),
+                confidence=latest_assessment.confidence,
+                created_at=latest_assessment.created_at,
+            )
+            if latest_assessment
+            else None
+        )
+        assessment_count = int(
+            self.db.scalar(
+                select(func.count(RiskAssessment.id)).where(
+                    RiskAssessment.member_id == member.id
+                )
+            )
+            or 0
+        )
+        plan_count = int(
+            self.db.scalar(
+                select(func.count(HealthPlan.id)).where(
+                    HealthPlan.member_id == member.id,
+                    HealthPlan.status != "ARCHIVED",
+                )
+            )
+            or 0
+        )
+        today = date.today()
+        week_start = (today - timedelta(days=today.weekday())).isoformat()
+        plan = self.db.scalar(
+            select(HealthPlan)
+            .where(
+                HealthPlan.member_id == member.id,
+                HealthPlan.week_start == week_start,
+                HealthPlan.status != "ARCHIVED",
+            )
+            .order_by(HealthPlan.created_at.desc())
+            .limit(1)
+            .options(selectinload(HealthPlan.items))
+        )
+        plan_today = None
+        if plan is not None:
+            day_items = [item for item in plan.items if item.day_of_week == today.isoweekday()]
+            plan_today = PlanTodayDTO(
+                plan_id=plan.id,
+                done=sum(1 for item in day_items if item.done),
+                total=len(day_items),
+            )
+        return MemberSummaryDTO(
+            member={"id": member.id, "name": member.name_enc},
+            latest_report=report_dto,
+            latest_assessment=assessment_dto,
+            counts={
+                "reports": self.repo.report_count(member.id),
+                "assessments": assessment_count,
+                "plans": plan_count,
+            },
+            plan_today=plan_today,
+        )
 
     def _validate_pregnancy(self, sex: str, pregnancy: str | None) -> None:
         if pregnancy and sex != "FEMALE":

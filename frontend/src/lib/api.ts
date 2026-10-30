@@ -1,15 +1,19 @@
 import { clearToken, getToken, UNAUTHORIZED_EVENT } from "./auth-store";
 import type {
   AdminAdvice,
+  AdminRange,
   AdminRule,
+  AdminStats,
   Article,
   ArticleSummary,
   Assessment,
   AssessmentTrace,
   AuditLogEntry,
+  CompareResponse,
   Indicator,
   LoginResponse,
   Member,
+  MemberSummary,
   OcrJob,
   OcrResult,
   Page,
@@ -110,6 +114,12 @@ export const memberApi = {
   update: (id: string, payload: Record<string, unknown>) =>
     request<Member>(`/members/${id}`, { method: "PATCH", body: payload }),
   remove: (id: string) => request<void>(`/members/${id}`, { method: "DELETE" }),
+  summary: (id: string) => request<MemberSummary>(`/members/${id}/summary`),
+  compare: (memberIds: string[], codes: string[] = []) => {
+    const search = new URLSearchParams({ memberIds: memberIds.join(",") });
+    if (codes.length) search.set("codes", codes.join(","));
+    return request<CompareResponse>(`/members/compare?${search.toString()}`);
+  },
 };
 
 export const indicatorApi = {
@@ -251,14 +261,14 @@ export const adminApi = {
   disableIndicator: (id: string) =>
     request<Indicator>(`/admin/indicators/${id}`, { method: "DELETE" }),
   ranges: (indicatorId: string) =>
-    request<{ items: ReferenceRange[] }>(`/admin/indicators/${indicatorId}/ranges`),
+    request<{ items: AdminRange[] }>(`/admin/indicators/${indicatorId}/ranges`),
   createRange: (indicatorId: string, payload: Record<string, unknown>) =>
-    request<ReferenceRange>(`/admin/indicators/${indicatorId}/ranges`, {
+    request<AdminRange>(`/admin/indicators/${indicatorId}/ranges`, {
       method: "POST",
       body: payload,
     }),
   updateRange: (rangeId: string, payload: Record<string, unknown>) =>
-    request<ReferenceRange>(`/admin/ranges/${rangeId}`, {
+    request<AdminRange>(`/admin/ranges/${rangeId}`, {
       method: "PATCH",
       body: payload,
     }),
@@ -282,5 +292,5 @@ export const adminApi = {
     const search = new URLSearchParams(params);
     return request<Page<AuditLogEntry>>(`/admin/audit-logs?${search.toString()}`);
   },
-  stats: () => request<Record<string, unknown>>("/admin/stats"),
+  stats: () => request<AdminStats>("/admin/stats"),
 };

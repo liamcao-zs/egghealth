@@ -5,6 +5,7 @@ import logging
 import time
 from datetime import datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.confidence import ConfidenceCalculator
@@ -16,6 +17,7 @@ from app.core.audit import audit
 from app.core.errors import DomainError
 from app.core.time import utc_now_iso
 from app.domain.models import (
+    AdviceTemplate,
     FamilyMember,
     Report,
     RiskAssessment,
@@ -70,6 +72,12 @@ class RiskService:
         if not rules:
             raise DomainError("RULE_SET_EMPTY", "规则集为空，无法评估。", 503)
         rule_names = {rule.code: rule.name for rule in rules}
+        advice_templates = {
+            (item.indicator_id, item.level): item.body_md
+            for item in self.db.scalars(
+                select(AdviceTemplate).where(AdviceTemplate.enabled.is_(True))
+            )
+        }
         engine_result = RuleEngine(rules).evaluate(facts)
         resolution = ConflictResolver().resolve(engine_result.matches)
         matched_codes = {
@@ -125,6 +133,15 @@ class RiskService:
                     # The per-indicator quality findings below are more actionable.
                     continue
                 explanation, action = render(resolved.rule, resolved.facts, resolved.metric)
+                advice = None
+                if resolved.metric:
+                    advice = advice_templates.get(
+                        (resolved.metric.indicator_id, resolved.level)
+                    ) or advice_templates.get((None, resolved.level))
+                else:
+                    advice = advice_templates.get((None, resolved.level))
+                if advice:
+                    action = advice
                 if resolved.supporting_rules:
                     supporting_names = [
                         rule_names.get(code, code) for code in resolved.supporting_rules
