@@ -10,12 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, health, indicators, members, reports
+from app.api import auth, health, indicators, members, ocr, reports, trends
 from app.core.config import get_settings
 from app.core.db import SessionLocal, init_db
 from app.core.errors import install_error_handlers
 from app.core.time import utc_now_iso
 from app.seed import seed_all
+from app.services.ocr_service import OcrService
 
 logging.basicConfig(
     level=getattr(logging, get_settings().log_level.upper(), logging.INFO),
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
     init_db()
     with SessionLocal() as db:
         seed_all(db)
+        OcrService.cleanup_stale_jobs(db)
     logger.info("HealthTrace started env=%s", settings.app_env)
     yield
     logger.info("HealthTrace stopped")
@@ -76,6 +78,8 @@ def create_app() -> FastAPI:
     app.include_router(members.router, prefix="/api/v1")
     app.include_router(indicators.router, prefix="/api/v1")
     app.include_router(reports.router, prefix="/api/v1")
+    app.include_router(ocr.router, prefix="/api/v1")
+    app.include_router(trends.router, prefix="/api/v1")
 
     if FRONTEND_DIST.exists():
         assets = FRONTEND_DIST / "assets"

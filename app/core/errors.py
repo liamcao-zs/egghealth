@@ -76,10 +76,13 @@ _TITLES = {
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
-        return _problem(
+        response = _problem(
             request, exc.status, _TITLES.get(exc.status, "请求失败"),
             exc.message, exc.code, exc.errors,
         )
+        if exc.headers:
+            response.headers.update(exc.headers)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(

@@ -10,10 +10,12 @@ import {
 } from "../pages/admin-placeholder";
 import { LoginPage } from "../pages/login-page";
 import { MembersPage } from "../pages/members-page";
+import { OcrPage } from "../pages/ocr-page";
 import { OverviewPage } from "../pages/overview-page";
 import { ReportDetailPage } from "../pages/report-detail-page";
 import { ReportNewPage } from "../pages/report-new-page";
 import { ReportsPage } from "../pages/reports-page";
+import { TrendsPage } from "../pages/trends-page";
 import {
   ForbiddenPage,
   NotFoundPage,
@@ -93,10 +95,7 @@ export function App() {
           path="members/:memberId/reports/ocr"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="拍照识别"
-                description="上传 JPG/PNG/PDF，识别后人工校对。"
-              />
+              <OcrPage />
             </UserOnly>
           }
         />
@@ -120,10 +119,7 @@ export function App() {
           path="members/:memberId/trends"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="指标趋势"
-                description="折线趋势、参考区间带与异常点。"
-              />
+              <TrendsPage />
             </UserOnly>
           }
         />

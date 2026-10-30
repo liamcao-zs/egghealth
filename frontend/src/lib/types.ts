@@ -285,6 +285,7 @@ export interface OcrRow {
   evidence: string;
   confidence: number;
   needsReview: boolean;
+  corrected?: boolean;
   matchCandidates: Array<{ code: string; name: string; score: number }>;
 }
 
@@ -307,6 +308,7 @@ export interface OcrResult {
   engineVersion: string;
   rows: OcrRow[];
   summary: { total: number; needsReview: number; unmatched: number };
+  warnings: string[];
 }
 
 export interface ProblemDetail {

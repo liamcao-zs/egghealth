@@ -31,6 +31,9 @@ def client():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     reset_login_attempts()
+    from app.services.ocr_service import _recent_jobs
+
+    _recent_jobs.clear()
     with TestClient(app) as test_client:
         yield test_client
 
