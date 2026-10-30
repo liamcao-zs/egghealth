@@ -45,6 +45,22 @@ export const reportStatusLabels: Record<string, string> = {
   VOID: "已作废",
 };
 
+export const categoryLabels: Record<string, string> = {
+  BLOOD: "血常规",
+  LIVER: "肝功能",
+  RENAL: "肾功能",
+  LIPID: "血糖血脂",
+  GLUCOSE: "血糖",
+  URINE: "尿常规",
+  VITAL: "体征",
+  OTHER: "其他",
+};
+
+export const sourceLabels: Record<string, string> = {
+  MANUAL: "手工",
+  OCR: "OCR",
+};
+
 export const reportTypeLabels: Record<string, string> = {
   GENERAL: "年度体检",
   BLOOD: "血常规",

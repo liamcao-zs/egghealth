@@ -11,6 +11,9 @@ import {
 import { LoginPage } from "../pages/login-page";
 import { MembersPage } from "../pages/members-page";
 import { OverviewPage } from "../pages/overview-page";
+import { ReportDetailPage } from "../pages/report-detail-page";
+import { ReportNewPage } from "../pages/report-new-page";
+import { ReportsPage } from "../pages/reports-page";
 import {
   ForbiddenPage,
   NotFoundPage,
@@ -74,10 +77,7 @@ export function App() {
           path="members/:memberId/reports"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="报告"
-                description="按日期倒序查看报告，筛选来源与状态。"
-              />
+              <ReportsPage />
             </UserOnly>
           }
         />
@@ -85,10 +85,7 @@ export function App() {
           path="members/:memberId/reports/new"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="报告录入"
-                description="按分类录入指标，保存草稿或确认归档。"
-              />
+              <ReportNewPage />
             </UserOnly>
           }
         />
@@ -107,10 +104,15 @@ export function App() {
           path="reports/:reportId"
           element={
             <UserOnly>
-              <PlaceholderPage
-                title="报告详情"
-                description="按分类查看指标、参考区间与识别来源。"
-              />
+              <ReportDetailPage />
+            </UserOnly>
+          }
+        />
+        <Route
+          path="reports/:reportId/edit"
+          element={
+            <UserOnly>
+              <ReportNewPage />
             </UserOnly>
           }
         />

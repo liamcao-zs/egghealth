@@ -88,6 +88,7 @@ export interface ReportMetric {
 
 export interface ReportSummary {
   id: string;
+  memberId: string;
   examDate: string;
   institution: string | null;
   source: "MANUAL" | "OCR";

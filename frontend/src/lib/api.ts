@@ -156,6 +156,18 @@ export const reportApi = {
   remove: (reportId: string, confirmed = false) =>
     request<void>(`/reports/${reportId}?confirm=${confirmed}`, { method: "DELETE" }),
   fileUrl: (reportId: string) => `${BASE}/reports/${reportId}/file`,
+  file: async (reportId: string): Promise<Blob> => {
+    const headers = new Headers();
+    const token = getToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const response = await fetch(`${BASE}/reports/${reportId}/file`, { headers });
+    if (response.status === 401) {
+      clearToken();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
+    if (!response.ok) throw await toProblem(response);
+    return response.blob();
+  },
   assess: (reportId: string, force = false) =>
     request<Assessment>(`/reports/${reportId}/assess?force=${force}`, { method: "POST" }),
 };

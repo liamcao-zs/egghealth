@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 
 from sqlalchemy import select
@@ -7,7 +8,16 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.time import utc_now_iso
-from app.domain.models import FamilyMember
+from app.domain.models import (
+    FamilyMember,
+    Indicator,
+    ReferenceRange,
+    Report,
+    ReportMetric,
+)
+from app.domain.values import age_at, range_text, resolve_reference
+from app.repositories.indicator_repo import IndicatorRepository
+from app.seed_data import DEMO_DATES, DEMO_SERIES, INDICATORS
 from app.services.auth_service import ensure_user
 
 logger = logging.getLogger(__name__)
@@ -54,6 +64,45 @@ def seed_users(db: Session) -> None:
         db.commit()
 
 
+def seed_indicators(db: Session) -> None:
+    existing = {item.code for item in db.scalars(select(Indicator))}
+    if existing:
+        return
+    for order, item in enumerate(INDICATORS):
+        indicator = Indicator(
+            code=item["code"],
+            name=item["name"],
+            aliases_json=json.dumps(item.get("aliases", []), ensure_ascii=False),
+            category=item["category"],
+            default_unit=item.get("unit") or "",
+            value_type=item.get("value_type", "NUMERIC"),
+            precision=item.get("precision", 2),
+            enabled=True,
+            description=item.get("description"),
+            sort_order=order,
+        )
+        db.add(indicator)
+        db.flush()
+        for sex, lower, upper, pregnancy in item.get("ranges", []):
+            db.add(
+                ReferenceRange(
+                    indicator_id=indicator.id,
+                    sex=sex,
+                    age_min=0,
+                    age_max=120,
+                    pregnancy=pregnancy,
+                    lower_value=lower,
+                    upper_value=upper,
+                    lower_inclusive=True,
+                    upper_inclusive=True,
+                    unit=item.get("unit") or "",
+                    source="示例参考区间（需按实验室报告复核）",
+                    effective_from="2000-01-01",
+                )
+            )
+    db.commit()
+
+
 def seed_demo_members(db: Session) -> None:
     settings = get_settings()
     if not settings.demo_data:
@@ -86,7 +135,91 @@ def seed_demo_members(db: Session) -> None:
     db.commit()
 
 
+def seed_demo_reports(db: Session) -> None:
+    settings = get_settings()
+    if not settings.demo_data:
+        return
+    from app.domain.models import AppUser
+
+    demo = db.scalar(select(AppUser).where(AppUser.username == "demo"))
+    if demo is None:
+        return
+    members = list(
+        db.scalars(
+            select(FamilyMember).where(
+                FamilyMember.owner_id == demo.id, FamilyMember.status == "ACTIVE"
+            )
+        )
+    )
+    if not members:
+        return
+    if db.scalar(select(Report).where(Report.member_id.in_([m.id for m in members]))):
+        return
+
+    indicator_repo = IndicatorRepository(db)
+    by_code = {item.code: item for item in indicator_repo.list(enabled=True)}
+    for member in members:
+        series = DEMO_SERIES.get(member.name_enc)
+        if not series:
+            continue
+        for index, exam_date in enumerate(DEMO_DATES):
+            report = Report(
+                member_id=member.id,
+                exam_date=exam_date,
+                institution_enc="市第一医院体检中心（演示）",
+                report_type="GENERAL",
+                source="MANUAL",
+                status="CONFIRMED",
+                note_enc="合成演示数据，不包含真实患者信息。",
+                confirmed_at=f"{exam_date}T00:00:00Z",
+                created_at=f"{exam_date}T08:00:00Z",
+                updated_at=f"{exam_date}T08:00:00Z",
+            )
+            db.add(report)
+            db.flush()
+            age = age_at(member.birth_year, exam_date)
+            line_no = 1
+            for code, values in series.items():
+                indicator = by_code.get(code)
+                if indicator is None:
+                    continue
+                value = values[index]
+                interval = resolve_reference(
+                    indicator_repo.ranges(indicator.id),
+                    sex=member.sex,
+                    age=age,
+                    pregnancy=member.pregnancy_status,
+                    exam_date=exam_date,
+                )
+                metric = ReportMetric(
+                    report_id=report.id,
+                    indicator_id=indicator.id,
+                    line_no=line_no,
+                    raw_name_enc=indicator.name,
+                    value_enc=str(value),
+                    unit=indicator.default_unit,
+                    ref_lower=interval.lower if interval else None,
+                    ref_upper=interval.upper if interval else None,
+                    ref_text=range_text(
+                        interval.lower,
+                        interval.upper,
+                        interval.lower_inclusive,
+                        interval.upper_inclusive,
+                    )
+                    if interval
+                    else None,
+                    ocr_confidence=1.0,
+                    corrected=False,
+                    created_at=f"{exam_date}T08:00:00Z",
+                )
+                db.add(metric)
+                line_no += 1
+    db.commit()
+
+
 def seed_all(db: Session) -> None:
     seed_users(db)
+    seed_indicators(db)
     seed_demo_members(db)
+    seed_demo_reports(db)
     logger.info("seed complete")
