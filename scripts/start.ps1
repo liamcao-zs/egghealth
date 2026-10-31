@@ -1,31 +1,47 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
   Write-Error "未找到 Docker。请先安装 Docker Desktop。"
 }
-docker info | Out-Null
+
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+  Write-Error "Docker Desktop 未启动。请先手动启动 Docker Desktop，等待引擎就绪后再运行本脚本。"
+}
+
+function New-Key([int]$bytes) {
+  $buffer = New-Object byte[] $bytes
+  [System.Security.Cryptography.RandomNumberGenerator]::Fill($buffer)
+  [Convert]::ToBase64String($buffer)
+}
 
 if (-not (Test-Path ".env")) {
   Copy-Item ".env.example" ".env"
-  function New-Key([int]$bytes) {
-    $buffer = New-Object byte[] $bytes
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($buffer)
-    [Convert]::ToBase64String($buffer)
-  }
-  $key = New-Key 32
-  $jwt = New-Key 48
-  $content = Get-Content ".env" -Raw
-  $content = $content -replace "APP_CRYPTO_KEY=.*", "APP_CRYPTO_KEY=$key"
-  $content = $content -replace "JWT_SECRET=.*", "JWT_SECRET=$jwt"
+}
+
+$content = Get-Content ".env" -Raw
+$keyMatch = [regex]::Match($content, "(?m)^APP_CRYPTO_KEY=(.*)$").Groups[1].Value.Trim()
+$jwtMatch = [regex]::Match($content, "(?m)^JWT_SECRET=(.*)$").Groups[1].Value.Trim()
+$changed = $false
+if (-not $keyMatch -or $keyMatch -eq "change-me-base64-32-bytes") {
+  $content = $content -replace "APP_CRYPTO_KEY=.*", "APP_CRYPTO_KEY=$(New-Key 32)"
+  $changed = $true
+}
+if ($jwtMatch.Length -lt 32 -or $jwtMatch -eq "change-me-at-least-32-characters") {
+  $content = $content -replace "JWT_SECRET=.*", "JWT_SECRET=$(New-Key 48)"
+  $changed = $true
+}
+if ($changed) {
   Set-Content ".env" $content -NoNewline
-  Write-Host "已生成 .env。请单独备份 APP_CRYPTO_KEY；丢失后密文不可恢复。" -ForegroundColor Yellow
+  Write-Host "已补齐 .env 密钥。请单独备份 APP_CRYPTO_KEY；丢失后密文不可恢复。" -ForegroundColor Yellow
 }
 
 docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { Write-Error "docker compose 启动失败" }
 
 $id = (docker compose ps -q app).Trim()
+if (-not $id) { Write-Error "未找到 app 容器，请查看 docker compose logs。" }
 $ready = $false
 for ($i = 0; $i -lt 60; $i++) {
   Start-Sleep -Seconds 2

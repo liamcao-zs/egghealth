@@ -31,3 +31,6 @@ Thumbs.db
 
 # generated evaluation output
 eval-output/
+
+# browser smoke evidence (synthetic demo only)
+qa-screenshots/

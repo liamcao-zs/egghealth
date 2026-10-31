@@ -3,7 +3,7 @@
 > 《软件工程》课程设计 · 题目 08：个人体检报告追踪与健康风险预警系统
 > 团队：曹立硕、胡祺
 > 平台：Windows 电脑端（安卓待老师确认；必要时 Capacitor 兜底）
-> 当前阶段：**Lite P0 已实现（Phase 1–6），测试与构建见 `NIGHT_RUN_REPORT.md`**
+> 当前阶段：**Lite P0 已实现；Docker/真实 OCR 部署验收 BLOCKED，见 `NIGHT_RUN_REPORT.md`**
 
 ---
 
@@ -80,6 +80,8 @@ docker compose up -d --build
 > 单容器 + `./data` 卷；OCR 默认不安装（`INSTALL_OCR=false`），识别不可用时前端会提示手工录入。
 > 如需 OCR 运行时，设置 `INSTALL_OCR=true` 并重新构建；PaddleOCR 依赖体积较大，模型可用性需在目标机器确认。
 > 首次运行可执行 `.\scripts\start.ps1` 自动生成 `.env` 并等待健康检查。
+> Docker 内固定 `APP_ENV=docker`（关闭 `/docs`）；`./data` 绑定挂载保留 SQLite 和上传文件。
+> Linux 主机若容器用户 UID 10001 无写权限，先执行 `sudo chown -R 10001:10001 ./data`；Windows Docker Desktop 通常无需处理。
 
 ## 测试
 
@@ -92,6 +94,14 @@ cd frontend && npm run build
 
 > Agent/OCR 评测均为合成数据；OCR 当前评测的是解析器 fixture，不是 PaddleOCR 真机推理。
 > 所有医学阈值均为示例，需医学复核。
+
+## 交付验证
+
+- [NIGHT_RUN_REPORT.md](NIGHT_RUN_REPORT.md) — 实际执行结果、BLOCKED 项、剩余风险
+- [MANUAL_QA_CHECKLIST.md](MANUAL_QA_CHECKLIST.md) — 尚未执行的浏览器逐项验收清单
+- [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md) — 18 条规则/参考区间/文案复核表，状态：**待医学复核**
+
+> Docker daemon 在本机不可用，镜像未实际构建；PaddleOCR 未真机验证。详见报告。
 
 ---
 

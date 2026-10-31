@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $stamp = Get-Date -Format "yyyyMMdd-HHmm"
 docker compose stop app

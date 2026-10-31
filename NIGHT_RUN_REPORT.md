@@ -3,8 +3,9 @@
 > 执行日期：2026-10-31
 > 项目路径：`F:\RJGCkeshe`
 > 执行方式：按 docs/01、02、03、04、05、06、07、08、09、10、11、14、15 的 Lite 方案，Phase 0→6 小步推进。
-> 最终状态：**Phase 1–5 的 P0 主流程已实现并通过测试；Phase 6 的测试、80 例评测、3×3 解析器评测、演示数据已完成；Docker 镜像未实际构建（Docker daemon 不可用），真实 PaddleOCR 推理未验证。**
+> 最终状态：**Phase 1–5 的 P0 主流程已实现并通过测试；Phase 6 的测试、80 例评测、3×3 解析器评测、演示数据、Edge 页面加载 smoke 已完成；Docker 镜像与真实 PaddleOCR 仍 BLOCKED。**
 > Git：已本地 init/commit/tag，未 push GitHub。
+> 交付验证追加：**2026-10-31 任务 A/C**。Docker daemon 未启动，未执行 build/run/restart 验收；OCR 任务 B 未开始。
 
 ---
 
@@ -12,7 +13,7 @@
 
 - 后端 15 张表、登录/成员、指标库/区间、手工报告、OCR 任务与 A/B/C 解析器、趋势、18 条规则、风险分级与 trace、科普、计划、家庭对比、后台指标/区间/文案/规则只读/审计/统计，均已落地。
 - 前端 6 个主页面 + 概览 + 登录 + 4 个后台页面，TypeScript strict + Vite 构建通过；初始 JS gzip 约 124KB，Recharts 已拆为趋势页懒加载 chunk（约 109KB gzip）。
-- 自动化测试：`pytest` **88 passed**；前端 `npm run build` 通过；`docker compose config` 通过。
+- 自动化测试：`pytest` **89 passed**；前端 `npm run build` 通过；`docker compose config` 通过；Edge headless/CDP 页面加载 smoke 14/14 通过（非完整交互 E2E）。
 - 80 例 Agent 评测：accuracy 1.0、macro-F1 1.0、就医 recall 1.0、false reassurance 0。**这是合成规则一致性评测，不是临床验证，也不是独立标注集。**
 - OCR 3×3 解析器 fixture 评测：A/B/C 的 row F1、value exact、field F1 均为 1.0。**这是解析器 fixture，不是 PaddleOCR 真机推理。**
 - 演示数据：3 名成员、12 份报告、12 份评估、3 份本周计划、10 篇科普、9 张 OCR 合成图。
@@ -47,7 +48,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8080
   - ADMIN：`admin / Admin@2026`
 - `.env` 已在本地生成并 gitignore；**不要提交**。丢失 `APP_CRYPTO_KEY` 会导致已有密文不可读。
 
-### Docker（本机未验证）
+### Docker（BLOCKED：本机未验证）
 
 ```powershell
 .\scripts\start.ps1
@@ -57,7 +58,8 @@ docker compose up -d --build
 
 - 单容器，`./data` 卷，端口 8080。
 - 默认 `INSTALL_OCR=false`；需要 OCR 运行时设置 `INSTALL_OCR=true` 再构建。
-- 本机 Docker Desktop daemon 未启动，**镜像没有实际 build/run**；仅 `docker compose config` 通过。
+- **BLOCKED**：`docker info` 失败：`failed to connect ... npipe:////./pipe/dockerDesktopLinuxEngine ... daemon is running`；需用户先手动启动 Docker Desktop。
+- 因此 `docker compose build/up/ps/restart`、health、登录、重启持久化均未执行；只有 `docker compose config --quiet` 通过。
 - Dockerfile 目标 Python 3.11；本机只有 Python 3.12，未实际验证 3.11 镜像构建。
 
 ---
@@ -78,7 +80,7 @@ docker compose up -d --build
 
 ```text
 pytest -q
-88 passed, 1 warning in 16.49s
+89 passed, 1 warning in 18.16s
 # warning: starlette TestClient anyio.abc.BlockingPortal deprecation
 
 cd frontend && npm run build
@@ -221,3 +223,133 @@ SQLite -> 15 张业务表；PRAGMA foreign_keys=1；journal_mode=wal
 - Git tag：`phase-1`、`phase-2`、`phase-3`、`phase-4`、`phase-5`；Phase 6 完成后打 `phase-6`。
 - 最后已停止 uvicorn 后台进程；仓库保持可读，`data/healthtrace.db` 保留合成演示数据。
 - 未 push GitHub。
+
+---
+
+## 10. 交付验证追加（任务 A/B/C）
+
+### 10.1 任务 A：Docker 无 OCR 构建 — BLOCKED
+
+执行：
+
+```text
+docker info
+exit=1
+Server:
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine;
+check if the path is correct and if the daemon is running:
+open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+```
+
+处理：按任务要求没有反复重试、没有假 build；没有执行 `docker compose build/up/ps/restart`，因此以下验收项均为 **未验证**：
+
+- app healthy；
+- `/api/v1/health` 在容器内 ok；
+- 容器内 demo 登录 + `/members`；
+- `docker compose restart app` 后 SQLite 持久化。
+
+需要用户操作：手动启动 Docker Desktop，确认 `docker info` 成功后，再执行：
+
+```powershell
+cd F:\RJGCkeshe
+docker compose build --build-arg INSTALL_OCR=false
+docker compose up -d
+docker compose ps
+curl.exe -s http://localhost:8080/api/v1/health
+docker compose logs --tail=100 app
+```
+
+### 10.2 任务 B：OCR 真机 — BLOCKED（未开始）
+
+- 任务 A 未通过，按顺序没有开始 `INSTALL_OCR=true` 构建。
+- 之前本机 Python 3.12 的 `requirements-ocr.txt` dry-run 在 pandas 构建阶段失败（`pkg_resources`）；没有真实 PaddleOCR 结果。
+- `GET /api/v1/health` 仍为 `{"status":"ok","db":"ok","ocr":"unavailable"}`。
+- **没有** A/B/C 真机识别结果/耗时；**没有**把 3×3 fixture 结果当真实 OCR 精度。
+- 容器内 OCR 依赖/模型尚未验证；没有自行更换 RapidOCR。
+
+### 10.3 任务 C：不依赖 Docker 的验证 — 已完成
+
+**C1. 真实命令输出**
+
+```text
+pytest -q
+89 passed, 1 warning in 18.16s
+
+python scripts/evaluate_agent.py
+cases=80 accuracy=1.0 macroF1=1.0 seeDoctorRecall=1.0 falseReassurance=0
+
+python scripts/evaluate_ocr.py
+A: rows=9/9  rowF1=1.0 valueExact=1.0 fieldF1=1.0
+B: rows=11/11 rowF1=1.0 valueExact=1.0 fieldF1=1.0
+C: rows=9/9  rowF1=1.0 valueExact=1.0 fieldF1=1.0
+
+cd frontend && npm run build
+✓ built；初始 JS gzip 124.04 KB；趋势页懒加载 chunk gzip 108.81 KB
+
+docker compose config --quiet
+exit=0
+
+PowerShell Parser: start.ps1 syntax OK
+```
+
+> 80 例与 3×3 仍然是**合成规则一致性回归 / 解析器 fixture**，不是临床准确率或真实 OCR 精度。
+
+**C2. TestClient/httpx 全流程覆盖**
+
+新增 `tests/test_e2e_flow.py`，真实经过：
+
+```text
+demo 登录 → 创建成员 → 2 项手工报告 → 确认 → 自动评估 → 读取 trace
+→ 趋势 2 指标 → 生成 7 天计划 → 第二用户越权 404
+→ admin 访问成员/评估 403 → admin 规则 200
+→ SQLite 抽查姓名/指标值为 v1 AES-GCM 密文
+```
+
+**C3. 部署配置修复**
+
+- `.env.example` 的密钥改为**空值**，避免复制后误以为占位符可用；缺失时启动 fail-fast。
+- `scripts/start.ps1`：检测已有 `.env` 中的空/占位密钥并补齐；`docker info` 失败时明确提示手动启动 Docker Desktop；脚本改为 UTF-8 BOM，PowerShell 5.1 解析通过。
+- `Dockerfile`：apt 安装 `libgomp1`（OCR/Paddle 需要）；保留 `curl`；`INSTALL_OCR=true` 时增加模型预热 `PaddleOCR(lang='ch')`；设置 `HOME=/app`，让模型缓存落在镜像内可读目录；只把 `/app/data` 交给运行用户写入。
+- `docker-compose.yml`：容器固定 `APP_ENV=docker`（关闭 `/docs`）；healthcheck 使用已安装的 `curl`；`./data` 持久化不变。
+- `README.md`：补充 Docker 启动、OCR 可选、Linux `data/` UID 10001 权限说明、验证报告/医学复核/手动 QA 链接。
+
+**C4. 浏览器 smoke（Edge headless + CDP）**
+
+- 环境无 Playwright；使用本机 Edge headless + CDP 做页面加载 smoke（未装大依赖）。
+- 结果：**14/14 文本/页面检查通过，0 个 JS exception**。
+- 覆盖：登录、概览、家庭档案、报告列表、趋势、风险、计划、科普；1280px 与 375px；admin 指标库；admin 访问普通业务页 403。
+- 证据：`qa-screenshots/`（已 gitignore）：`browser-smoke.json` 与 14 张 PNG。
+- 限制：登录是 API 获取 token + sessionStorage 注入，**没有自动填写登录表单/点击行内编辑/上传 OCR**；因此仍保留 `MANUAL_QA_CHECKLIST.md`。
+- 说明：重复运行脚本时出现过一次 Edge/CDP `Page.captureScreenshot` 超时（工具层），首次完整 smoke 已通过；未把它当应用通过证据。
+
+**C5. 医学复核导出**
+
+- 新增 `MEDICAL_REVIEW.md`：18 条规则、31 个指标的参考区间、解释/建议、来源、复核记录表。
+- 文件头明确：**待医学复核**，不是临床指南，不是签字结果。
+- 新增 `scripts/export_medical_review.py` 可重复导出。
+
+### 10.4 仍然缺什么
+
+1. Docker Desktop 手动启动后的真实 build/up/health/login/restart 持久化验证。
+2. `INSTALL_OCR=true` 的 PaddleOCR 构建、模型预热、A/B/C 真机识别与耗时。
+3. 真实浏览器点击级 E2E（登录表单、行内编辑、OCR 上传/校对、计划勾选、后台 CRUD）。
+4. 医学复核签字；80 例独立标注/临床验证（目前不可宣称准确率）。
+5. Linux 主机 `data/` 权限、备份恢复演练、多分辨率视觉走查。
+
+### 10.5 明早建议 3 件事
+
+1. **手动启动 Docker Desktop**，先跑无 OCR 构建；通过后固定一个可演示镜像，再试 `INSTALL_OCR=true`。
+2. **按 `MANUAL_QA_CHECKLIST.md` 做真实点击走查**，重点看录入/OCR/风险 trace/计划/后台；Edge smoke 只证明页面能加载。
+3. **把 `MEDICAL_REVIEW.md` 交给医学背景的人复核**；复核后再决定是否改阈值、是否宣称任何评测数字。
+
+### 10.6 结束状态
+
+- Docker：**BLOCKED**（daemon 未启动）；未 build/run。
+- OCR：**BLOCKED**（依赖任务 A；未有真机结果）。
+- Edge smoke：14/14 页面加载检查通过；不是完整交互 E2E。
+- `phase-6` tag 仍指向代码/评测阶段；**本次部署验收未完成，不能当作交付 sign-off**。
+- 最后停止 uvicorn；无后台容器；未 push GitHub。
+
+跳过了什么：Docker 容器 build/run/restart、PaddleOCR 真机、OCR 真机 A/B/C 耗时、完整浏览器点击 E2E、医学复核签字、Linux 权限/备份演练。
+没检查什么：容器内 `.env` 密钥与 data 权限、容器 health/登录/重启持久化、真实图片 OCR、Playwright/axe/Lighthouse、性能压测。
+风险：当前只能证明本机测试/构建和页面加载；Docker 一键部署与真实 OCR 仍未验收；合成评测 1.0 不可对外宣称准确率或临床有效。

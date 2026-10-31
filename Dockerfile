@@ -11,22 +11,29 @@ ARG INSTALL_OCR=false
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    HOME=/app \
     TZ=Asia/Shanghai
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 libglib2.0-0 curl && rm -rf /var/lib/apt/lists/*
+    libgl1 libglib2.0-0 libgomp1 curl && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements-ocr.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
     && if [ "$INSTALL_OCR" = "true" ]; then pip install --no-cache-dir -r requirements-ocr.txt; fi
+
+# Bake the OCR models into the image so a demo machine can run offline.
+RUN if [ "$INSTALL_OCR" = "true" ]; then \
+      python -c "from paddleocr import PaddleOCR; PaddleOCR(lang='ch')"; \
+    fi
 
 COPY app ./app
 COPY --from=web /web/dist ./frontend/dist
 
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/data/uploads \
-    && chown -R app:app /app
+    && chown -R app:app /app/data \
+    && chmod -R a+rX /app
 USER app
 EXPOSE 8080
 HEALTHCHECK --interval=20s --timeout=5s --start-period=40s --retries=10 \

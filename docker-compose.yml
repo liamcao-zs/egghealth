@@ -8,7 +8,8 @@ services:
       - "${APP_PORT:-8080}:8080"
     env_file: .env
     environment:
-      APP_ENV: "${APP_ENV:-docker}"
+      # Keep Swagger/OpenAPI off in the delivered container; local .env stays dev.
+      APP_ENV: "docker"
     volumes:
       - ./data:/app/data
     restart: unless-stopped
