@@ -30,7 +30,7 @@
 
 - 后端：Python 3.11 + FastAPI + SQLAlchemy + **SQLite**
 - 用户端：React 18 + TypeScript + Vite + Tailwind + Recharts + **Capacitor 7 Android**
-- 后台：同一 React 后台；Windows EXE 壳（PyWebView/PyInstaller，规划中）
+- 后台：同一 React 后台；Windows EXE 壳（PyWebView/PyInstaller，已构建）
 - OCR：PaddleOCR（CPU，进程内懒加载）
 - 智能体：规则引擎 15-18 条，≥3 类分支，判定依据可查，80 例小评测
 - 部署：**单 Docker 容器 + ./data 卷**；Android 通过局域网连接 Windows 后端
