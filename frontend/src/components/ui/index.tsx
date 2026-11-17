@@ -1,4 +1,5 @@
 import {
+  forwardRef,
   useEffect,
   useId,
   useRef,
@@ -48,33 +49,43 @@ export function Button({
   );
 }
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn("input-base", className)} {...props} />;
-}
+export const Input = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement>
+>(function Input({ className, ...props }, ref) {
+  return <input ref={ref} className={cn("input-base", className)} {...props} />;
+});
+Input.displayName = "Input";
 
-export function Textarea({
-  className,
-  ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ className, ...props }, ref) {
   return (
     <textarea
+      ref={ref}
       className={cn("input-base h-auto min-h-20 resize-y py-2", className)}
       {...props}
     />
   );
-}
+});
+Textarea.displayName = "Textarea";
 
-export function Select({
-  className,
-  children,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
+export const Select = forwardRef<
+  HTMLSelectElement,
+  SelectHTMLAttributes<HTMLSelectElement>
+>(function Select({ className, children, ...props }, ref) {
   return (
-    <select className={cn("input-base appearance-none pr-8", className)} {...props}>
+    <select
+      ref={ref}
+      className={cn("input-base appearance-none pr-8", className)}
+      {...props}
+    >
       {children}
     </select>
   );
-}
+});
+Select.displayName = "Select";
 
 export function Field({
   label,

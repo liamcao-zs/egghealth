@@ -2,8 +2,9 @@
 
 > 《软件工程》课程设计 · 题目 08：个人体检报告追踪与健康风险预警系统
 > 团队：曹立硕、胡祺
-> 平台：Windows 电脑端（安卓待老师确认；必要时 Capacitor 兜底）
-> 当前阶段：**Lite P0 已实现；Docker/真实 OCR 部署验收 BLOCKED，见 `NIGHT_RUN_REPORT.md`**
+> 平台：**Android 用户端（Capacitor）+ Windows 后台管理（桌面 EXE 规划）**
+> 平台变更：老师已于 2026-11-17 确认安卓用户端是硬性要求；后端/规则/加密复用，不重写。
+> 当前阶段：**后端与 Web 后台已实现；Capacitor 工程已生成；APK/EXE 未构建；Docker/真实 OCR 仍 BLOCKED**，见 `NIGHT_RUN_REPORT.md`。
 
 ---
 
@@ -18,21 +19,52 @@
 - 科普知识 + 健康计划（饮食/运动）
 - 后台：指标库、参考区间、建议文案、规则只读列表
 - 安全：字段/文件加密、JWT、RBAC、简单审计；单容器一键
+- 用户端：Android APK（Capacitor WebView，复用同一套 React 页面）
+- 后台：Windows 浏览器/桌面 EXE（FastAPI 托管后台页面）
 
-**不做**：诊断、开药、剂量/频次、医院对接、真实患者数据、Android/iOS（除非老师硬性要求）。
+**不做**：诊断、开药、剂量/频次、医院对接、真实患者数据、iOS（除非老师另行要求）。
 
 ---
 
 ## Lite 技术栈
 
 - 后端：Python 3.11 + FastAPI + SQLAlchemy + **SQLite**
-- 前端：React 18 + TypeScript + Vite + Tailwind + Recharts
+- 用户端：React 18 + TypeScript + Vite + Tailwind + Recharts + **Capacitor 7 Android**
+- 后台：同一 React 后台；Windows EXE 壳（PyWebView/PyInstaller，规划中）
 - OCR：PaddleOCR（CPU，进程内懒加载）
 - 智能体：规则引擎 15-18 条，≥3 类分支，判定依据可查，80 例小评测
-- 部署：**单 Docker 容器 + ./data 卷**
-- 测试：pytest + httpx；前端 lint/build
+- 部署：**单 Docker 容器 + ./data 卷**；Android 通过局域网连接 Windows 后端
+- 测试：pytest + httpx；前端 lint/build；Edge headless 页面加载 smoke
 
 > 完全体（Java/Spring + PostgreSQL + 4 服务 + 240 例评测）已移出本仓库，归档在 `F:/HealthTrace_FullDocs`；本仓库只保留 Lite 文档，不要按完全体做。
+
+---
+
+## 项目结构 / 当前状态
+
+详细目录见 [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)。
+
+```text
+app/                 FastAPI 后端 + 规则/OCR/加密
+frontend/            React 用户端 + 后台（Web/Android 共用）
+frontend/android/    Capacitor 7 生成的 Android 工程
+desktop_admin/       Windows 管理 EXE（规划）
+tests/               pytest（90 项）
+demo-data/ocr/       A/B/C 合成图与标注
+prompts/             给 Android/Windows/动效 Agent 的提示词
+```
+
+| 交付 | 状态 |
+|---|---|
+| 后端 / Web 后台 | 可运行，pytest 90 passed |
+| Android 工程 | 已生成；JDK 21 已装；**Android SDK 未安装，APK 未构建** |
+| Windows 管理 EXE | **未实现** |
+| 前端动效 | **交给其他 Agent**，提示词见 `prompts/frontend-motion.md` |
+| Docker / 真实 OCR | **BLOCKED**，见夜间报告 |
+
+- Android 构建与联调：[ANDROID_BUILD.md](ANDROID_BUILD.md)
+- Windows EXE 规划：[WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)
+- Agent 交接：[AGENT_PROMPTS.md](AGENT_PROMPTS.md)
 
 ---
 
@@ -68,6 +100,29 @@ npm run dev      # http://localhost:5173，API 代理到 8080
 
 首次运行前复制 `.env.example` 为 `.env`，并生成 `APP_CRYPTO_KEY`（base64 32 字节）与 `JWT_SECRET`。
 `.env` 已在 `.gitignore` 中，不要提交。
+
+### Android 用户端
+
+```powershell
+cd F:\RJGCkeshe
+uvicorn app.main:app --host 0.0.0.0 --port 8080
+
+cd frontend
+npm run build
+npx cap sync android
+cd android
+.\gradlew.bat assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
+```
+
+- 模拟器服务器地址：`http://10.0.2.2:8080/api/v1`
+- 真机：`http://<Windows电脑局域网IP>:8080/api/v1`（同一 Wi-Fi，防火墙放行 8080）
+- 当前 APK 尚未构建（Android SDK 未安装），详见 [ANDROID_BUILD.md](ANDROID_BUILD.md)。
+
+### Windows 管理端
+
+- 现在可用浏览器打开 `http://localhost:8080`，使用 `admin` 登录。
+- 桌面 EXE 壳尚未实现，规划见 [WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)。
 
 ## 一键运行
 
@@ -107,7 +162,7 @@ cd frontend && npm run build
 
 ## 重要提醒
 
-- 课程 PDF 写“3-5 人”，本组 2 人：**第一周找老师书面确认**。
-- 今晚先发邮件问：**安卓是否硬性要求？只做 Windows 电脑端是否可以？**
+- 课程 PDF 写“3-5 人”，本组 2 人：2 人组是否允许需按老师书面确认存档。
+- 老师已确认安卓为硬性要求：用户端按 Capacitor Android 交付，Windows 负责后台管理。
 - 所有医学阈值均为示例，需按实验室参考区间配置并由医学背景的人复核；系统只做风险提示，不构成诊断。
 - 演示数据必须合成/脱敏；不要把真实报告、密钥、数据库备份提交到 Git。

@@ -64,9 +64,21 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if is_dev else None,
     )
 
+    # Capacitor Android loads the bundle from http://localhost by default.
+    # Keep an explicit list (no wildcard) so the LAN API is not wide open.
+    allowed_origins = list(
+        dict.fromkeys(
+            [
+                settings.cors_origin,
+                "http://localhost",
+                "https://localhost",
+                "capacitor://localhost",
+            ]
+        )
+    )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[settings.cors_origin],
+        allow_origins=allowed_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],

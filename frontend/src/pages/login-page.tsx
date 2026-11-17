@@ -5,6 +5,7 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { Button, Field, InlineError, Input } from "../components/ui";
 import { ApiError } from "../lib/api";
+import { getApiBase, isNativeApp, setApiBase } from "../lib/server-config";
 import { useAuth } from "../app/auth-context";
 
 const schema = z.object({
@@ -19,6 +20,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [serverError, setServerError] = useState<string | null>(null);
+  const native = isNativeApp();
+  const [serverUrl, setServerUrl] = useState(() => getApiBase());
   const {
     register,
     handleSubmit,
@@ -37,6 +40,7 @@ export function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     try {
+      if (native) setApiBase(serverUrl);
       const loggedIn = await login(values.username, values.password);
       const redirect = params.get("redirect");
       navigate(
@@ -81,6 +85,24 @@ export function LoginPage() {
               {...register("password")}
             />
           </Field>
+          {native ? (
+            <Field
+              label="服务器地址"
+              htmlFor="server-url"
+              hint="Windows 后端地址，含 /api/v1。模拟器默认 10.0.2.2；真机填电脑局域网 IP。"
+            >
+              <Input
+                id="server-url"
+                type="url"
+                inputMode="url"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={serverUrl}
+                onChange={(event) => setServerUrl(event.target.value)}
+                placeholder="http://192.168.1.10:8080/api/v1"
+              />
+            </Field>
+          ) : null}
           <Button
             type="submit"
             variant="primary"

@@ -3,9 +3,55 @@
 > 执行日期：2026-10-31
 > 项目路径：`F:\RJGCkeshe`
 > 执行方式：按 docs/01、02、03、04、05、06、07、08、09、10、11、14、15 的 Lite 方案，Phase 0→6 小步推进。
-> 最终状态：**Phase 1–5 的 P0 主流程已实现并通过测试；Phase 6 的测试、80 例评测、3×3 解析器评测、演示数据、Edge 页面加载 smoke 已完成；Docker 镜像与真实 PaddleOCR 仍 BLOCKED。**
+> 最终状态：**后端 P0 主流程已实现并通过测试；平台已按老师要求转为 Android 用户端 + Windows 后台；Capacitor 工程已生成，APK/EXE 未构建；Docker 镜像与真实 PaddleOCR 仍 BLOCKED。**
 > Git：已本地 init/commit/tag，未 push GitHub。
 > 交付验证追加：**2026-10-31 任务 A/C**。Docker daemon 未启动，未执行 build/run/restart 验收；OCR 任务 B 未开始。
+> **2026-11-17 平台变更**：老师确认安卓用户端为硬性要求；不重写后端，改用 Capacitor 包 React；Windows 管理端规划 EXE 壳；前端动效交给其他 Agent。
+
+---
+
+## 0. 平台变更（2026-11-17）
+
+### 已决定
+
+- 用户端：**Android APK（Capacitor 7 + 现有 React）**。
+- 后台管理：**Windows 桌面 EXE 壳**（规划 PyWebView + PyInstaller；未实现）。
+- 后端：**FastAPI + SQLite 原样复用**；规则、加密、OCR 解析器不重写。
+- 前端动效：交给其他 Agent；提示词在 `prompts/frontend-motion.md`，桌面副本 `C:\Users\c\Desktop\康迹_前端动效生成提示词.md`。
+
+### 当前真实状态
+
+| 项 | 状态 |
+|---|---|
+| 后端/API/规则/加密 | 可运行；pytest 90 passed（新增 Capacitor CORS 测试） |
+| React Web build | 通过；初始 gzip 约 124KB |
+| Capacitor Android 工程 | 已生成：`frontend/android/`，appId `com.healthtrace.app` |
+| JDK 21 | 已安装：`C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` |
+| Android SDK | **未安装** |
+| APK | **未构建** |
+| Windows 管理 EXE | **未实现**；`desktop_admin/` 仅规划文件 |
+| Android 真机联调 | **未执行** |
+| 前端动效 | **未实现**，只生成提示词 |
+| Docker / 真实 OCR | **BLOCKED**（见第 10 节） |
+
+### Android 适配改动（已完成，纯表现/网络层）
+
+- `frontend/capacitor.config.ts`：Capacitor 7、`androidScheme: http`、`cleartext: true`。
+- `frontend/src/lib/server-config.ts`：登录页可配置 Windows 后端地址；模拟器默认 `10.0.2.2`。
+- `frontend/src/lib/api.ts`：API base 改为运行时读取，不再写死相对路径。
+- `frontend/src/pages/login-page.tsx`：原生壳显示“服务器地址”输入。
+- `app/main.py`：CORS 显式允许 `http://localhost`（Capacitor WebView），未使用通配符。
+- `tests/test_health.py`：新增 Capacitor CORS 测试。
+
+### 下一步顺序
+
+1. 安装 Android SDK → 补 manifest cleartext → `cap sync` → `assembleDebug` → 真机联调。
+2. 实现 Windows 管理 EXE 壳并构建。
+3. 其他 Agent 按提示词实现前端动效，不改业务/API。
+4. Docker/OCR 仍需手动启动 Docker Desktop 后验证。
+5. 医学复核仍需签字。
+
+> 本文件第 1–10 节是 2026-10-31 的 Web/后端验证记录，仍然有效；平台变更以本节为准。
 
 ---
 
@@ -13,7 +59,7 @@
 
 - 后端 15 张表、登录/成员、指标库/区间、手工报告、OCR 任务与 A/B/C 解析器、趋势、18 条规则、风险分级与 trace、科普、计划、家庭对比、后台指标/区间/文案/规则只读/审计/统计，均已落地。
 - 前端 6 个主页面 + 概览 + 登录 + 4 个后台页面，TypeScript strict + Vite 构建通过；初始 JS gzip 约 124KB，Recharts 已拆为趋势页懒加载 chunk（约 109KB gzip）。
-- 自动化测试：`pytest` **89 passed**；前端 `npm run build` 通过；`docker compose config` 通过；Edge headless/CDP 页面加载 smoke 14/14 通过（非完整交互 E2E）。
+- 自动化测试：`pytest` **90 passed**；前端 `npm run build` 通过；`docker compose config` 通过；Edge headless/CDP 页面加载 smoke 14/14 通过（非完整交互 E2E）。
 - 80 例 Agent 评测：accuracy 1.0、macro-F1 1.0、就医 recall 1.0、false reassurance 0。**这是合成规则一致性评测，不是临床验证，也不是独立标注集。**
 - OCR 3×3 解析器 fixture 评测：A/B/C 的 row F1、value exact、field F1 均为 1.0。**这是解析器 fixture，不是 PaddleOCR 真机推理。**
 - 演示数据：3 名成员、12 份报告、12 份评估、3 份本周计划、10 篇科普、9 张 OCR 合成图。
@@ -80,7 +126,7 @@ docker compose up -d --build
 
 ```text
 pytest -q
-89 passed, 1 warning in 18.16s
+89 passed, 1 warning in 18.16s（当时；新增 CORS 测试后为 90）
 # warning: starlette TestClient anyio.abc.BlockingPortal deprecation
 
 cd frontend && npm run build
@@ -273,7 +319,7 @@ docker compose logs --tail=100 app
 
 ```text
 pytest -q
-89 passed, 1 warning in 18.16s
+89 passed, 1 warning in 18.16s（当时；新增 CORS 测试后为 90）
 
 python scripts/evaluate_agent.py
 cases=80 accuracy=1.0 macroF1=1.0 seeDoctorRecall=1.0 falseReassurance=0

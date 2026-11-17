@@ -1,4 +1,5 @@
 import { clearToken, getToken, UNAUTHORIZED_EVENT } from "./auth-store";
+import { getApiBase } from "./server-config";
 import type {
   AdminAdvice,
   AdminRange,
@@ -27,7 +28,6 @@ import type {
   User,
 } from "./types";
 
-const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "/api/v1";
 
 export class ApiError extends Error {
   readonly problem: ProblemDetail;
@@ -80,7 +80,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers.set("Content-Type", "application/json");
     body = JSON.stringify(options.body);
   }
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(`${getApiBase()}${path}`, {
     method: options.method ?? "GET",
     headers,
     body,
@@ -167,12 +167,14 @@ export const reportApi = {
     request<void>(`/reports/${reportId}?confirm=${confirmed}`, { method: "DELETE" }),
   revise: (reportId: string) =>
     request<ReportDetail>(`/reports/${reportId}/revisions`, { method: "POST" }),
-  fileUrl: (reportId: string) => `${BASE}/reports/${reportId}/file`,
+  fileUrl: (reportId: string) => `${getApiBase()}/reports/${reportId}/file`,
   file: async (reportId: string): Promise<Blob> => {
     const headers = new Headers();
     const token = getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
-    const response = await fetch(`${BASE}/reports/${reportId}/file`, { headers });
+    const response = await fetch(`${getApiBase()}/reports/${reportId}/file`, {
+      headers,
+    });
     if (response.status === 401) {
       clearToken();
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));

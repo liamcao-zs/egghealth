@@ -22,3 +22,12 @@
 绝不砍：信任边界校验、防数据丢失、安全、无障碍、课程要求、规则/加密/OCR 测试。
 
 本项目例外：P0 功能不能砍；领域类/仓储/规则引擎是评分点；规则/加密/OCR 必须测试。
+
+## 平台变更（2026-11-17）
+
+- 老师确认**安卓用户端是硬性要求**；Windows 负责后台管理。
+- Android 用 Capacitor 包现有 React，不重写 FastAPI/SQLite/规则/加密。
+- Windows 管理端做 EXE 壳（规划 PyWebView + PyInstaller），不另建数据库。
+- 前端动效由其他 Agent 按 `prompts/frontend-motion.md` 完成；后端 Agent 不改动效/UI。
+- 不伪造 APK、EXE、Docker、OCR、浏览器结果；未验证就写 BLOCKED。
+- 交付验证顺序：Android APK → Windows EXE → 前端动效 → Docker/OCR 真机 → 医学复核。
