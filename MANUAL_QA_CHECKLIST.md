@@ -167,7 +167,7 @@ uvicorn app.main:app --port 8080
 
 ---
 
-## 13. Android 用户端验收（未执行）
+## 13. Android 用户端验收（APK 已构建，运行未执行）
 
 前置：APK 已构建；手机/模拟器与 Windows 后端同一局域网；后端 `--host 0.0.0.0`；防火墙放行 8080。
 
@@ -188,7 +188,7 @@ uvicorn app.main:app --port 8080
 | 13.13 | 375/390/430 宽度 | 底部 tab、表单、表格不破版 | |
 | 13.14 | 横屏 | 不崩；必要时可滚动 | |
 
-## 14. Windows 管理 EXE 验收（未实现，未执行）
+## 14. Windows 管理 EXE 验收（EXE 已构建，点击未执行）
 
 前置：后端已启动；EXE 从 `desktop_admin/release/` 启动；使用 admin 账号。
 

@@ -4,7 +4,7 @@
 
 ## 背景
 
-HealthTrace Lite 是软件工程课程设计。老师已确认用户端必须是安卓；采用 Capacitor 7 包现有 React，用户端与 Windows 后台、FastAPI/SQLite 后端共用。现有 Capacitor 工程已生成，JDK 21 已安装，但 Android SDK 未安装，APK 未构建。
+HealthTrace Lite 是软件工程课程设计。老师已确认用户端必须是安卓；采用 Capacitor 7 包现有 React，用户端与 Windows 后台、FastAPI/SQLite 后端共用。现有 Capacitor 工程、JDK 21、Android SDK 35 均已就绪，debug APK 已构建；仍需真机/模拟器安装与局域网联调。
 
 ## 先读
 
@@ -35,8 +35,8 @@ HealthTrace Lite 是软件工程课程设计。老师已确认用户端必须是
 ## 任务
 
 1. 检查 JDK 21：`C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot`。
-2. 安装/配置 Android SDK（Android Studio 或 command-line tools）；设置 `JAVA_HOME`、`ANDROID_HOME`。
-3. 给 `AndroidManifest.xml` 的 `<application>` 增加 `android:usesCleartextTraffic="true"`（课程局域网 HTTP 演示；不要用于公网）。
+2. 检查 Android SDK 35 / build-tools 35.0.0：`C:\Users\c\AppData\Local\Android\Sdk`；设置 `JAVA_HOME`、`ANDROID_HOME`。
+3. 检查 `AndroidManifest.xml` 已包含 `android:usesCleartextTraffic="true"`（仅内网 HTTP 演示）。
 4. 保持 `frontend/capacitor.config.ts`：`appId=com.healthtrace.app`、`appName=康迹`、`androidScheme=http`、`cleartext=true`。
 5. 执行：
    ```powershell

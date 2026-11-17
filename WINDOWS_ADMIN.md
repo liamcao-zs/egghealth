@@ -2,7 +2,7 @@
 
 > 更新：2026-11-17
 > 目标：Windows 上的“康迹”后台管理桌面入口，管理员维护指标库、参考区间、建议文案、规则只读、审计/统计。
-> 状态：**规划中，尚未实现 EXE。** 现有 FastAPI 后台与 React 页面直接复用。
+> 状态：**PyWebView + PyInstaller EXE 已构建；已验证启动并加载 /login；完整 admin 登录/CRUD 点击验收未执行。**
 
 ---
 
@@ -26,7 +26,7 @@ HealthTraceAdmin.exe
 
 ## 2. 技术选择
 
-### 推荐：PyWebView + PyInstaller
+### 已采用：PyWebView + PyInstaller
 
 理由：
 
@@ -39,7 +39,7 @@ HealthTraceAdmin.exe
 
 ---
 
-## 3. 规划目录
+## 3. 已实现目录
 
 ```text
 desktop_admin/
@@ -66,13 +66,13 @@ desktop_admin/
 
 ---
 
-## 4. 构建命令（待实现后）
+## 4. 构建命令（已完成）
 
 ```powershell
 cd F:\RJGCkeshe\desktop_admin
 python -m pip install -r requirements-desktop.txt
 .\build.ps1
-# 产物：desktop_admin\release\HealthTraceAdmin.exe
+# 产物：desktop_admin\dist\HealthTraceAdmin.exe
 ```
 
 依赖大致：
@@ -88,17 +88,18 @@ pyinstaller
 - WebView2 Runtime（Edge 已安装通常已有）；
 - 后端已启动，或 EXE 启动后提示用户启动。
 
+> 已构建产物：`desktop_admin/dist/HealthTraceAdmin.exe`（16MB），并已复制到 `release/HealthTraceAdmin.exe`。
 > 不把 `.env`、数据库、密钥打进 EXE。后端仍使用项目根 `.env` 和 `./data`。
 > 如果要做自包含后端，需要单独评审，避免把演示数据/密钥带入安装包。
 
 ---
 
-## 5. 验收清单（未执行）
+## 5. 验收清单（部分执行）
 
-- [ ] EXE 可启动，窗口标题/尺寸正确
-- [ ] 默认地址可配置
-- [ ] 后端未启动时显示中文错误和重试按钮
-- [ ] admin 登录成功
+- [x] EXE 可启动并实际请求 `/login`、静态资源（启动检查）
+- [x] 默认地址可配置
+- [ ] 后端未启动时显示中文错误和重试按钮（代码已实现，未人工看窗口）
+- [ ] admin 登录成功（未自动点击）
 - [ ] 指标库/参考区间/建议文案可维护
 - [ ] 规则集只读可查
 - [ ] 审计日志/统计可见

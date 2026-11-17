@@ -3,7 +3,7 @@
 > 执行日期：2026-10-31
 > 项目路径：`F:\RJGCkeshe`
 > 执行方式：按 docs/01、02、03、04、05、06、07、08、09、10、11、14、15 的 Lite 方案，Phase 0→6 小步推进。
-> 最终状态：**后端 P0 主流程已实现并通过测试；平台已按老师要求转为 Android 用户端 + Windows 后台；Capacitor 工程已生成，APK/EXE 未构建；Docker 镜像与真实 PaddleOCR 仍 BLOCKED。**
+> 最终状态：**后端 P0 主流程已实现并通过测试；平台已按老师要求转为 Android 用户端 + Windows 后台；Android debug APK 与 Windows 管理 EXE 已构建；真机/完整点击验收未执行；Docker 镜像与真实 PaddleOCR 仍 BLOCKED。**
 > Git：已本地 init/commit/tag，未 push GitHub。
 > 交付验证追加：**2026-10-31 任务 A/C**。Docker daemon 未启动，未执行 build/run/restart 验收；OCR 任务 B 未开始。
 > **2026-11-17 平台变更**：老师确认安卓用户端为硬性要求；不重写后端，改用 Capacitor 包 React；Windows 管理端规划 EXE 壳；前端动效交给其他 Agent。
@@ -14,8 +14,8 @@
 
 ### 已决定
 
-- 用户端：**Android APK（Capacitor 7 + 现有 React）**。
-- 后台管理：**Windows 桌面 EXE 壳**（规划 PyWebView + PyInstaller；未实现）。
+- 用户端：**Android APK（Capacitor 7 + 现有 React）**，debug APK 已构建。
+- 后台管理：**Windows 桌面 EXE 壳**（PyWebView + PyInstaller），已构建并完成启动加载检查。
 - 后端：**FastAPI + SQLite 原样复用**；规则、加密、OCR 解析器不重写。
 - 前端动效：交给其他 Agent；提示词在 `prompts/frontend-motion.md`，桌面副本 `C:\Users\c\Desktop\康迹_前端动效生成提示词.md`。
 
@@ -27,9 +27,9 @@
 | React Web build | 通过；初始 gzip 约 124KB |
 | Capacitor Android 工程 | 已生成：`frontend/android/`，appId `com.healthtrace.app` |
 | JDK 21 | 已安装：`C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` |
-| Android SDK | **未安装** |
-| APK | **未构建** |
-| Windows 管理 EXE | **未实现**；`desktop_admin/` 仅规划文件 |
+| Android SDK 35 / Build-Tools 35.0.0 | 已安装 |
+| APK（debug） | **已构建**：`release/HealthTrace-1.0-debug.apk`（4.2MB） |
+| Windows 管理 EXE | **已构建**：`release/HealthTraceAdmin.exe`（16MB） |
 | Android 真机联调 | **未执行** |
 | 前端动效 | **未实现**，只生成提示词 |
 | Docker / 真实 OCR | **BLOCKED**（见第 10 节） |
@@ -43,10 +43,37 @@
 - `app/main.py`：CORS 显式允许 `http://localhost`（Capacitor WebView），未使用通配符。
 - `tests/test_health.py`：新增 Capacitor CORS 测试。
 
+### 已执行构建（2026-11-17）
+
+**Android**
+
+```text
+JDK: Eclipse Temurin 21.0.13.9
+Android SDK: platforms;android-35, build-tools;35.0.0, platform-tools
+Gradle: 8.11.1-bin（官方源下载中断，已切换腾讯镜像）
+命令: gradlew.bat assembleDebug
+结果: BUILD SUCCESSFUL in 3m 40s
+APK: release/HealthTrace-1.0-debug.apk（4.2MB）
+aapt: package=com.healthtrace.app, minSdk=23, targetSdk=35, label=康迹
+manifest: android:usesCleartextTraffic=true 已在 APK 中确认
+adb devices: 空（无真机/模拟器，未做安装运行）
+```
+
+**Windows 管理 EXE**
+
+```text
+PyWebView 6.2.1 + PyInstaller 6.22.3
+EXE: release/HealthTraceAdmin.exe（16MB）
+启动检查: 进程启动后，后端日志收到 GET /login、/assets/*.js、/assets/*.css、/favicon.ico
+未执行: admin 登录、指标/文案 CRUD、审计页面的点击验收
+```
+
+> 以上是构建/启动检查，不等于“真机运行通过”或“后台完整验收通过”。
+
 ### 下一步顺序
 
-1. 安装 Android SDK → 补 manifest cleartext → `cap sync` → `assembleDebug` → 真机联调。
-2. 实现 Windows 管理 EXE 壳并构建。
+1. 真机/模拟器安装 APK，联调局域网后端（当前无连接设备，APK 已构建但未运行）。
+2. 对 Windows EXE 做完整 admin 登录/CRUD 点击验收（当前已确认能加载 `/login` 和静态资源）。
 3. 其他 Agent 按提示词实现前端动效，不改业务/API。
 4. Docker/OCR 仍需手动启动 Docker Desktop 后验证。
 5. 医学复核仍需签字。
@@ -399,3 +426,18 @@ demo 登录 → 创建成员 → 2 项手工报告 → 确认 → 自动评估 �
 跳过了什么：Docker 容器 build/run/restart、PaddleOCR 真机、OCR 真机 A/B/C 耗时、完整浏览器点击 E2E、医学复核签字、Linux 权限/备份演练。
 没检查什么：容器内 `.env` 密钥与 data 权限、容器 health/登录/重启持久化、真实图片 OCR、Playwright/axe/Lighthouse、性能压测。
 风险：当前只能证明本机测试/构建和页面加载；Docker 一键部署与真实 OCR 仍未验收；合成评测 1.0 不可对外宣称准确率或临床有效。
+
+### 10.7 2026-11-17 新增交付产物
+
+```text
+release/HealthTrace-1.0-debug.apk   4.2MB  Android debug APK（已构建，未真机运行）
+release/HealthTraceAdmin.exe        16MB   Windows 管理 EXE（已构建，已加载 /login，未完整 admin 点击）
+release/server_url.example.txt             管理端后端地址示例
+desktop_admin/main.py                      PyWebView 壳源码
+desktop_admin/build.ps1                    PyInstaller 构建脚本
+```
+
+- Android：`package com.healthtrace.app`，targetSdk 35，manifest cleartext 已验证；`adb devices` 为空。
+- Windows EXE：PyWebView 6.2.1 + PyInstaller 6.22.3；启动后后端收到 `/login` 与静态资源请求。
+- `release/`、`frontend/android/app/build/`、`frontend/android/local.properties` 均 gitignored。
+- 前端动效未实现；提示词在 `prompts/frontend-motion.md` 与桌面副本。

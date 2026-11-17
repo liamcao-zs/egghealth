@@ -34,3 +34,12 @@ eval-output/
 
 # browser smoke evidence (synthetic demo only)
 qa-screenshots/
+
+# Windows admin build artifacts / local config
+desktop_admin/build/
+desktop_admin/dist/
+desktop_admin/*.spec
+desktop_admin/server_url.txt
+
+# release binaries
+release/

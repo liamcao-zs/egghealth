@@ -2,7 +2,7 @@
 
 > 更新：2026-11-17
 > 目标：Android 用户端 APK；Windows 上的 FastAPI/SQLite 作为后端。
-> 状态：**Capacitor 工程已生成，JDK 21 已安装；Android SDK 未安装，APK 未构建。**
+> 状态：**Capacitor 工程已生成；JDK 21、Android SDK 35、Build-Tools 35.0.0 已安装；debug APK 已构建；未真机/模拟器运行验证。**
 
 ---
 
@@ -37,13 +37,13 @@
 |---|---|
 | JDK 21 | 已安装：`C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` |
 | Java 命令 | 当前 shell 的 PATH 里可能还没有；构建时设置 `JAVA_HOME` |
-| Android SDK | **未安装** |
-| `ANDROID_HOME` | 未设置 |
-| APK | **未生成** |
+| Android SDK 35 | 已安装：`C:\Users\c\AppData\Local\Android\Sdk` |
+| Build-Tools 35.0.0 / Platform-Tools | 已安装 |
+| APK | **已生成 debug**：`release/HealthTrace-1.0-debug.apk` |
 
-### 推荐安装方式
+### 已执行的安装方式
 
-优先使用 Android Studio 的 SDK Manager：
+使用 Android command-line tools + SDK Manager 完成安装。下面保留 Android Studio 方式作为备选：
 
 1. 安装 Android Studio。
 2. SDK Manager 安装：
@@ -111,9 +111,9 @@ org.gradle.java.home=C\:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.9-hotspot
 
 ---
 
-## 4. 构建前必须补的 Android 配置
+## 4. Android 明文 HTTP 配置（已完成）
 
-当前生成的 `AndroidManifest.xml` 没有显式 `usesCleartextTraffic`。课程演示使用 HTTP 局域网 API，需要补：
+课程演示使用 HTTP 局域网 API，`AndroidManifest.xml` 已加入：
 
 ```xml
 <application
@@ -123,7 +123,7 @@ org.gradle.java.home=C\:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.9-hotspot
 
 文件：[frontend/android/app/src/main/AndroidManifest.xml](frontend/android/app/src/main/AndroidManifest.xml)
 
-> 只允许内网 HTTP 演示；不要把这个配置用于公网生产。更严格的做法是 Network Security Config 只放行指定 IP。
+> 已构建 APK 的 manifest 已验证 `android:usesCleartextTraffic=true`。只允许内网 HTTP 演示；不要用于公网生产。
 
 ---
 
@@ -195,8 +195,8 @@ http://localhost:5173
 
 ## 7. 风险与限制
 
-- **APK 尚未构建**：本机缺 Android SDK。
-- **未真机测试**：Android 网络、相机、PDF 选择、WebView 性能都未验证。
+- **APK 已构建但未真机/模拟器运行**：没有连接设备；Android 网络、相机、PDF 选择、WebView 性能未验证。
+- Gradle wrapper 已切换为腾讯镜像 `gradle-8.11.1-bin.zip`（官方源在本机下载中断）。
 - **HTTP 明文**：只适合课程局域网演示；公网必须 HTTPS。
 - **Capacitor 7 + JDK 21**：版本匹配需在 SDK 安装后实际构建确认。
 - **OCR 真机**：后端 PaddleOCR 未验证；Android 端只负责上传和轮询，不本地跑模型。

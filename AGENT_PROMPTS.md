@@ -60,8 +60,8 @@
 
 ## 4. 当前交接状态
 
-- Android：Capacitor 工程已生成，JDK 21 已安装；**Android SDK 未安装，APK 未构建**。
-- Windows EXE：**未实现**。
+- Android：Capacitor 工程、JDK 21、Android SDK 35 已完成；**debug APK 已构建**，未真机/模拟器运行。
+- Windows EXE：**已构建**，启动能加载 `/login`；完整 admin 点击验收未执行。
 - 前端动效：**未开始**，提示词已生成。
 - Docker/OCR：**BLOCKED**（Docker daemon 未启动；PaddleOCR 未真机）。
 - 前端 Web build / pytest：已验证；详见 `NIGHT_RUN_REPORT.md`。

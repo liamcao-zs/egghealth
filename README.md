@@ -4,7 +4,7 @@
 > 团队：曹立硕、胡祺
 > 平台：**Android 用户端（Capacitor）+ Windows 后台管理（桌面 EXE 规划）**
 > 平台变更：老师已于 2026-11-17 确认安卓用户端是硬性要求；后端/规则/加密复用，不重写。
-> 当前阶段：**后端与 Web 后台已实现；Capacitor 工程已生成；APK/EXE 未构建；Docker/真实 OCR 仍 BLOCKED**，见 `NIGHT_RUN_REPORT.md`。
+> 当前阶段：**后端与 Web 后台已实现；Android debug APK 与 Windows 管理 EXE 已构建；真机/完整点击验收未完成；Docker/真实 OCR 仍 BLOCKED**，见 `NIGHT_RUN_REPORT.md`。
 
 ---
 
@@ -57,14 +57,25 @@ prompts/             给 Android/Windows/动效 Agent 的提示词
 | 交付 | 状态 |
 |---|---|
 | 后端 / Web 后台 | 可运行，pytest 90 passed |
-| Android 工程 | 已生成；JDK 21 已装；**Android SDK 未安装，APK 未构建** |
-| Windows 管理 EXE | **未实现** |
+| Android 工程 / APK | Capacitor 7 已生成；JDK 21 + Android SDK 35 已装；**debug APK 已构建** |
+| Windows 管理 EXE | **已构建**：`release/HealthTraceAdmin.exe` |
 | 前端动效 | **交给其他 Agent**，提示词见 `prompts/frontend-motion.md` |
 | Docker / 真实 OCR | **BLOCKED**，见夜间报告 |
 
 - Android 构建与联调：[ANDROID_BUILD.md](ANDROID_BUILD.md)
 - Windows EXE 规划：[WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)
 - Agent 交接：[AGENT_PROMPTS.md](AGENT_PROMPTS.md)
+
+### 本地交付产物（gitignored）
+
+```text
+release/
+├─ HealthTrace-1.0-debug.apk    Android debug APK（4.2MB）
+├─ HealthTraceAdmin.exe         Windows 管理 EXE（16MB，需先启动后端）
+└─ server_url.example.txt       管理端后端地址示例
+```
+
+> APK 未真机/模拟器运行；EXE 已验证启动并加载 `/login`，未完成 admin 点击验收。
 
 ---
 
@@ -117,12 +128,13 @@ cd android
 
 - 模拟器服务器地址：`http://10.0.2.2:8080/api/v1`
 - 真机：`http://<Windows电脑局域网IP>:8080/api/v1`（同一 Wi-Fi，防火墙放行 8080）
-- 当前 APK 尚未构建（Android SDK 未安装），详见 [ANDROID_BUILD.md](ANDROID_BUILD.md)。
+- 已构建 APK：`release/HealthTrace-1.0-debug.apk`（4.2MB）；未真机/模拟器运行验证，详见 [ANDROID_BUILD.md](ANDROID_BUILD.md)。
 
 ### Windows 管理端
 
 - 现在可用浏览器打开 `http://localhost:8080`，使用 `admin` 登录。
-- 桌面 EXE 壳尚未实现，规划见 [WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)。
+- 桌面 EXE：`release/HealthTraceAdmin.exe`（需先启动后端；默认 `http://127.0.0.1:8080`）。
+- 已做启动加载检查；完整 admin 点击验收未执行，详见 [WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)。
 
 ## 一键运行
 

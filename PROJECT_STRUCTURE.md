@@ -2,7 +2,7 @@
 
 > 更新：2026-11-17
 > 平台变更：老师已确认**用户端必须是安卓**。项目从“Windows 浏览器”调整为：
-> **Android 用户端（Capacitor）+ Windows 后台管理（桌面 EXE 规划）+ 原有 FastAPI/SQLite 后端**。
+> **Android 用户端（Capacitor）+ Windows 后台管理（桌面 EXE）+ 原有 FastAPI/SQLite 后端**。
 > 后端、规则、加密、OCR 解析器、测试均复用，不重写。
 
 ---
@@ -30,7 +30,7 @@ F:\RJGCkeshe
 │  ├─ capacitor.config.ts       Android 壳配置
 │  ├─ android/                  Capacitor 7 生成的 Android 工程
 │  └─ package.json              含 @capacitor/core/cli/android
-├─ desktop_admin/               规划中的 Windows 管理端 EXE（尚未实现）
+├─ desktop_admin/               Windows 管理端 PyWebView 壳（源码）
 ├─ demo-data/ocr/                9 张合成 OCR 图 + 标注（A/B/C 各 3）
 ├─ prompts/                     给其他编码 Agent 的交接提示词
 ├─ scripts/                     启动/重置/备份/评测/浏览器 smoke/医学复核导出
@@ -46,10 +46,11 @@ F:\RJGCkeshe
 ├─ MEDICAL_REVIEW.md             医学复核清单（待复核）
 ├─ PROJECT_STRUCTURE.md          本文件
 ├─ ANDROID_BUILD.md              Android 工具链/构建/联调
-├─ WINDOWS_ADMIN.md              Windows EXE 规划
+├─ WINDOWS_ADMIN.md              Windows EXE 交付与验收
 ├─ AGENT_PROMPTS.md              Agent 交接索引
 ├─ prompts/                      Android / Windows / 前端动效 / 后端验证提示词
 ├─ AGENTS.md / CLAUDE.md         Agent 工作规则
+├─ release/                      APK/EXE 交付产物（gitignored）
 ├─ qa-screenshots/               Edge smoke 证据（gitignored）
 └─ 课程 PDF / 题目8.txt / 前端提示词.txt   用户原始文件，只读
 ```
@@ -63,8 +64,8 @@ F:\RJGCkeshe
 
 | 端 | 技术 | 状态 | 说明 |
 |---|---|---|---|
-| Android 用户端 | React 18 + Capacitor 7 + Android WebView | **工程已生成，APK 未构建** | 复用现有用户页面；登录页可填写 Windows 后端地址 |
-| Windows 后台管理 | FastAPI 托管 React 后台 + 桌面 EXE 壳 | **EXE 未实现** | 规划用 WebView2/PyInstaller 或 Electron 壳；后端仍为同一 FastAPI |
+| Android 用户端 | React 18 + Capacitor 7 + Android WebView | **APK 已构建（debug）** | 复用现有用户页面；登录页可填写 Windows 后端地址 |
+| Windows 后台管理 | FastAPI 托管 React 后台 + PyWebView/PyInstaller EXE | **EXE 已构建** | 桌面壳只加载现有后台；后端仍为同一 FastAPI |
 | 后端 | Python 3.11 + FastAPI + SQLite | **可运行，测试通过** | Android 与 Windows 共用；单容器 + `./data` |
 
 ### 运行拓扑
@@ -110,9 +111,9 @@ Windows Admin EXE (WebView2 壳)
 | 前端流程 smoke | 通过（页面加载） | `qa-screenshots/browser-smoke.json` 14/14，非完整点击 E2E |
 | Capacitor Android 工程 | 已生成 | `frontend/android` |
 | JDK 21 | 已安装 | `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` |
-| Android SDK | **未安装** | 需继续 `sdkmanager`/Android Studio |
-| APK | **未构建** | 依赖 Android SDK |
-| Windows 管理 EXE | **未实现** | 规划目录 `desktop_admin/` |
+| Android SDK 35 / Build-Tools 35.0.0 | 已安装 | `C:\Users\c\AppData\Local\Android\Sdk` |
+| APK（debug） | **已构建** | `release/HealthTrace-1.0-debug.apk`（4.2MB） |
+| Windows 管理 EXE | **已构建** | `release/HealthTraceAdmin.exe`（16MB） |
 | Docker build/run | **BLOCKED** | Docker daemon 未启动 |
 | PaddleOCR 真机 | **BLOCKED** | 依赖 Docker/环境 |
 
@@ -120,8 +121,8 @@ Windows Admin EXE (WebView2 壳)
 
 ## 5. 下一步顺序
 
-1. **Android**：安装/配置 Android SDK → 修改 manifest cleartext → `cap sync` → `assembleDebug` → 真机/模拟器连接后端测试。
-2. **Windows EXE**：实现最小 WebView2 壳；默认打开 `http://127.0.0.1:8080`，后台鉴权不变。
+1. **Android**：SDK/cleartext/`assembleDebug` 已完成 → 待真机/模拟器连接后端测试。
+2. **Windows EXE**：PyWebView/PyInstaller 壳已构建并通过“加载 /login”启动检查 → 待完整登录/CRUD 点击验证。
 3. **前端动效**：交给其他 Agent，按 `prompts/frontend-motion.md` 实现，不改 API/业务。
 4. **Docker/OCR**：Docker Desktop 手动启动后重新验证；OCR 真机另做。
 5. **医学复核**：`MEDICAL_REVIEW.md` 待医学背景人员签字。
