@@ -1,184 +1,249 @@
-# EggHealth · Lite
+<p align="center">
+  <img src="docs/assets/banner.png" alt="EggHealth · 家庭体检报告册" width="100%">
+</p>
 
-> 《软件工程》课程设计 · 题目 08：个人体检报告追踪与健康风险预警系统
-> 团队：曹立硕（组长 / 架构师）、胡祺（配置管理员）、傅万涛（测试经理）
-> 平台：**Android 用户端（Capacitor）+ Windows 后台管理（PyWebView EXE）**
-> 当前阶段：**主流程已跑通**——手工/OCR 录入 → 校对归档 → 规则评估 → 三级风险 → 判定依据 → 趋势 → 计划；90 个 pytest 全绿；Android debug APK 已构建并在模拟器登录、浏览通过；Windows EXE 可加载后台。
+<p align="center">
+  <a href="https://github.com/liamcao-zs/egghealth/actions/workflows/ci.yml"><img src="https://github.com/liamcao-zs/egghealth/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <img src="https://img.shields.io/badge/tests-90%20passed-1f6f5c" alt="tests">
+  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="python">
+  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white" alt="fastapi">
+  <img src="https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB" alt="react">
+  <img src="https://img.shields.io/badge/SQLite-15%20tables-003B57?logo=sqlite&logoColor=white" alt="sqlite">
+  <img src="https://img.shields.io/badge/PaddleOCR-3.1-FF6F00" alt="paddleocr">
+  <img src="https://img.shields.io/badge/Android-Capacitor%207-3DDC84?logo=android&logoColor=white" alt="android">
+  <img src="https://img.shields.io/badge/license-MIT-23211D" alt="license">
+</p>
+
+<h1 align="center">EggHealth · 家庭体检报告册</h1>
+
+<p align="center">
+  把纸质/PDF 体检报告收进一本可追溯的家庭小册子：<br>
+  拍照 OCR → 指标趋势 → 三级风险 → 判定依据 → 7 天健康计划。
+</p>
+
+<p align="center">
+  <b>软件工程课程设计 · 题目 08</b><br>
+  曹立硕（组长 / 架构师）· 胡祺（配置管理员）· 傅万涛（测试经理）
+</p>
 
 ---
 
-## 这是什么
+## 为什么做这个
 
-把纸质/PDF 体检报告变成可追溯的家庭指标档案：
+体检报告通常是一年一张纸，做完就压箱底：
 
-- 报告录入：分类表单 + 拍照/PDF OCR（A/B/C 三种版式）+ 人工校对
-- 指标趋势：任选指标/时间段，参考区间带，异常点
-- 风险分级：18 条规则输出“关注/复查/就医”，附通俗解释、建议、判定依据
-- 家庭档案：父母/配偶/子女不限成员，独立查看/横向对比
-- 科普知识 + 健康计划（7 天饮食/运动，逐项打卡）
-- 后台：指标库、参考区间、建议文案、规则只读列表、审计
-- 安全：字段/文件 AES-GCM 加密、JWT、RBAC、审计；单容器一键
-- 用户端：Android APK（Capacitor WebView，复用同一套 React 页面）
-- 后台：Windows 浏览器 / 桌面 EXE（PyWebView 壳，连 FastAPI）
+- **散**：纸质、PDF、微信各存一份，历年指标无法对比；
+- **看不懂**：几十项指标、箭头和参考区间，非医学背景很难判断轻重；
+- **不知道下一步**：是继续观察、安排复查，还是尽快就医？
 
-**不做**：诊断、开药、剂量/频次、医院对接、真实患者数据、iOS（除非老师另行要求）。
+EggHealth 不做诊断，也不替代医生。它只做三件事：**收进来、看趋势、给下一步**。
 
----
+## 界面预览
+
+<p align="center">
+  <img src="docs/assets/overview.png" width="68%" alt="桌面概览">
+  <img src="docs/assets/android.png" width="19%" alt="Android 概览">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/risk.png" alt="风险分级"></td>
+    <td width="50%"><img src="docs/assets/trace.png" alt="判定依据"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/ocr.png" alt="OCR 校对"></td>
+    <td><img src="docs/assets/plan.png" alt="健康计划"></td>
+  </tr>
+</table>
+
+<p align="center"><sub>真实界面截图 · 合成演示数据 · 桌面 1440×900 / Android 390×844</sub></p>
+
+## 功能
+
+| 模块 | 能力 | 状态 |
+|---|---|---|
+| 报告录入 | 分类表单、草稿/确认、修订版、原文件加密保存 | 完成 |
+| 拍照识别 | JPG/PNG/PDF、A/B/C 三种版式、逐行置信度、人工校对 | 完成 |
+| 指标趋势 | 多指标、时间段、参考区间带、异常点、数据表 | 完成 |
+| 风险分级 | 关注 / 复查 / 就医、危急值强制就医、低置信度不降级 | 完成 |
+| 判定依据 | 规则编号、规则版本、事实、来源、置信度、完整 trace | 完成 |
+| 家庭档案 | 成员数量不限、独立档案、2–5 人横向对比 | 完成 |
+| 健康计划 | 依据评估生成 7 天饮食/运动、逐项打卡 | 完成 |
+| 科普知识 | 指标解释、复查准备、常见疑问、免责声明 | 完成 |
+| 后台管理 | 指标库、参考区间、建议文案、规则只读、审计日志 | 完成 |
+| Android | Capacitor 7 WebView，局域网连接 Windows 后端 | debug APK 已验证 |
+| Windows | PyWebView 管理壳，加载同一后台 | 已验证启动 |
+
+**不做**：诊断、开药、剂量/频次、医院对接、真实患者数据、iOS。
+
+## 架构
+
+```mermaid
+flowchart LR
+  A["Android<br/>Capacitor 7"] --> API
+  B["Windows Admin<br/>PyWebView"] --> API
+  C["Browser<br/>React 18"] --> API
+
+  API["FastAPI<br/>api → services → repositories"] --> DB[("SQLite<br/>15 tables")]
+  API --> OCR["PaddleOCR 3.1<br/>PP-OCRv5 · CPU"]
+  API --> RULES["Rule Agent<br/>18 rules · 5 branches"]
+  API --> SAFE["AES-GCM<br/>JWT · RBAC · Audit"]
+
+  OCR --> REVIEW["人工校对<br/>低置信度 → 待确认"]
+  RULES --> TRACE["三级风险<br/>判定依据 trace"]
+```
+
+- **模块化单体**：路由不写 SQL/规则/加密；事务在 service；OCR 不在事务里。
+- **知识外置**：18 条规则以 JSON DSL 保存，版本化、只读可查；评估记录规则版本。
+- **本地优先**：单 Docker 容器 + `./data` 卷；Android 只做展示与上传，不本地跑模型。
 
 ## 技术栈
 
-- 后端：Python 3.11/3.12 + FastAPI + SQLAlchemy 2 + **SQLite** + Pydantic v2
-- 用户端：React 18 + TypeScript + Vite + Tailwind + Recharts + TanStack Query + **Capacitor 7 Android**
-- 后台：同一 React 后台；Windows EXE 壳（PyWebView + PyInstaller）
-- OCR：PaddleOCR 3.1（PP-OCRv5，CPU，进程内懒加载；首次加载约 15–20 秒）
-- 智能体：规则引擎 18 条、5 类决策分支、判定依据可查、80 例小评测
-- 部署：**单 Docker 容器 + `./data` 卷**；Android 通过局域网连接 Windows 后端
-- 测试：pytest + httpx + Edge/Playwright 浏览器 E2E
-
-> 完全体（Java/Spring + PostgreSQL + 4 服务 + 240 例评测）已移出本仓库；本仓库只保留 Lite 文档，不要按完全体做。
-
----
-
-## 项目结构 / 当前状态
-
-详细目录见 [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)。
-
-```text
-app/                 FastAPI 后端 + 规则/OCR/加密
-frontend/            React 用户端 + 后台（Web/Android 共用）
-frontend/android/    Capacitor 7 生成的 Android 工程
-desktop_admin/       Windows 管理 EXE 壳（PyWebView）
-tests/               pytest（90 项）、Agent 80 例、OCR 9 张
-demo-data/ocr/       A/B/C 合成图与标注
-docs/                课程报告/答辩文档
-release/             APK / EXE / 服务器地址示例
-```
-
-| 交付 | 状态 |
+| 层 | 选型 |
 |---|---|
-| 后端 / Web 后台 | 可运行，pytest **90 passed** |
-| Android 工程 / APK | **debug APK 已构建**；模拟器已安装、登录、概览/报告/风险/计划浏览通过 |
-| Windows 管理 EXE | `EggHealthAdmin.exe` 已构建；需先启动后端 |
-| 纸艺前端 | React 已移植原型布局；本轮完成概览/风险/报告/趋势/计划/成员/OCR/后台 |
-| OCR | 本机 PaddleOCR 3.1 + PP-OCRv5；A/B/C 实机识别通过，置信度约 92%–99% |
-| Docker | 单容器；`INSTALL_OCR=true` 可把 OCR 模型烘进镜像 |
+| 后端 | Python 3.11 / 3.12 · FastAPI · SQLAlchemy 2 · SQLite · Pydantic v2 |
+| 用户端 | React 18 · TypeScript · Vite · Tailwind 3.4 · Recharts 2 · TanStack Query |
+| Android | Capacitor 7 · JDK 21 · Android SDK 35 |
+| 管理端 | 同一 React 后台 · PyWebView + PyInstaller |
+| OCR | PaddleOCR 3.1 · PP-OCRv5_server_det / rec · CPU 进程内懒加载 |
+| 安全 | AES-256-GCM · PyJWT · argon2-cffi · RBAC · 审计日志 |
+| 部署 | 单 Docker 容器 · `./data` 卷 · 健康检查 |
 
-- Android 构建与联调：[ANDROID_BUILD.md](ANDROID_BUILD.md)
-- Windows 管理端：[WINDOWS_ADMIN.md](WINDOWS_ADMIN.md)
-
-### 本地交付产物（gitignored）
-
-```text
-release/
-├─ EggHealth-1.0-debug.apk      Android debug APK（约 5.4MB，com.egghealth.app）
-├─ EggHealthAdmin.exe           Windows 管理 EXE（约 16MB，需先启动后端）
-└─ server_url.example.txt       管理端后端地址示例
-```
-
----
-
-## 文档
-
-课程报告/答辩文档在 [`docs/`](docs/README.md)。先读：
-
-1. [docs/01_课程要求解读与总体方案.md](docs/01_课程要求解读与总体方案.md) — 范围/6 周/分工
-2. [docs/02_需求规格与验收标准.md](docs/02_需求规格与验收标准.md) — 做什么/验收
-3. [docs/03_系统架构与技术选型.md](docs/03_系统架构与技术选型.md) — Python/SQLite/单容器
-4. [docs/04_数据库设计.md](docs/04_数据库设计.md) — 15 张表
-5. [docs/05_智能体设计专章.md](docs/05_智能体设计专章.md) — 规则/分支/trace
-6. [docs/06_OCR三版式适配方案.md](docs/06_OCR三版式适配方案.md) — A/B/C/置信度/校对
-7. [docs/09_代码规范与Git协作.md](docs/09_代码规范与Git协作.md) — Python/React/GitHub
-
-其他：UML 图源在 [`docs/diagrams/`](docs/diagrams/README.md)；贡献量模板在 [`docs/团队贡献量模板.csv`](docs/团队贡献量模板.csv)。PPT 素材在桌面 `EggHealth-PPT素材.md`。
-
----
-
-## 本地开发
+## 快速开始
 
 ```bash
-python -m venv .venv
-# Windows: .\.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --port 8080
+git clone https://github.com/liamcao-zs/egghealth.git
+cd egghealth
 
-cd frontend
-npm install
-npm run dev      # http://localhost:5173，API 代理到 8080
-# 或 npm run build，构建后 FastAPI 直接托管 frontend/dist
+python -m venv .venv
+# Windows
+.\.venv\Scripts\activate
+# macOS / Linux
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env
+# 生成 APP_CRYPTO_KEY / JWT_SECRET（见 .env.example 顶部说明）
+
+uvicorn app.main:app --host 0.0.0.0 --port 8080
 ```
 
-首次运行前复制 `.env.example` 为 `.env`，并生成 `APP_CRYPTO_KEY`（base64 32 字节）与 `JWT_SECRET`。`.env` 已在 `.gitignore` 中，不要提交。
+浏览器打开 `http://127.0.0.1:8080`。
 
-需要真实 OCR 时：
+| 账号 | 密码 | 角色 |
+|---|---|---|
+| `demo` | `Demo@2026` | 家庭用户 |
+| `admin` | `Admin@2026` | 管理员 |
+
+需要真实 OCR：
 
 ```bash
 pip install -r requirements-ocr.txt
-# PaddleOCR 3.1.0 + PaddlePaddle 3.1.0 + PyMuPDF
+# 首次加载 PaddleOCR 模型约 15–20 秒
 ```
 
-### Android 用户端
+Docker：
 
-```powershell
-cd F:\RJGCkeshe
-uvicorn app.main:app --host 0.0.0.0 --port 8080
+```bash
+docker compose up -d --build
+# 需要 OCR 时设置 INSTALL_OCR=true
+```
 
+前端开发：
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # FastAPI 托管 frontend/dist
+```
+
+Android debug APK：
+
+```bash
 cd frontend
 npm run build
 npx cap sync android
 cd android
-.\gradlew.bat assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug
+# frontend/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-- 模拟器服务器地址：`http://10.0.2.2:8080/api/v1`（默认值）
-- 真机：`http://<Windows电脑局域网IP>:8080/api/v1`（同一 Wi-Fi，防火墙放行 8080）
-- 已构建 APK：`release/EggHealth-1.0-debug.apk`（`com.egghealth.app`）；模拟器已验证登录与主页面，详见 [ANDROID_BUILD.md](ANDROID_BUILD.md)。
+真机在登录页填 `http://<电脑局域网IP>:8080/api/v1`；模拟器默认 `http://10.0.2.2:8080/api/v1`。
 
-### Windows 管理端
+## OCR 与 AI 边界
 
-- 浏览器打开 `http://localhost:8080`，使用 `admin / Admin@2026`。
-- 桌面 EXE：`release/EggHealthAdmin.exe`（需先启动后端；默认 `http://127.0.0.1:8080`）。
-- 如后端在另一台机器，把 `server_url.txt` 放在 EXE 同目录，内容写后端地址，重启 EXE。
-- 管理员默认不能查看成员健康数据。
+这是本项目最重要的工程判断：
 
-## 一键运行
+1. **PaddleOCR 是深度学习模型，只负责“看清字”**：文本检测、识别、方向分类、坐标聚类；不负责判断风险。
+2. **核心判定是规则型智能体**：事实集 → JSON 规则 → 冲突消解 → 置信度 → 解释 → trace。确定性、可解释、离线、可审计。
+3. **大模型（LLM）只作为 P2 解释润色层**：默认关闭，不参与分级。若启用，必须经过脱敏、JSON Schema、数值一致性、禁词、超时熔断、模板兜底与人工复核。
 
-```bash
-docker compose up -d --build
-# 浏览器打开 http://localhost:8080
-# 演示账号：demo / Demo@2026（USER）；admin / Admin@2026（ADMIN）
+为什么不把 LLM 放核心：医学场景不能接受幻觉；隐私要求本地化；课程要求规则可查、结论可复现。详细方案与 prompt/护栏见 [`docs/05_智能体设计专章.md`](docs/05_智能体设计专章.md) 与答辩材料。
+
+## 测试与评测
+
+| 项 | 结果 | 说明 |
+|---|---|---|
+| pytest | **90 passed** | 接口、加密、权限、OCR 解析、E2E |
+| Agent 评测 | 80 例，四类各 20 | 自编回归集；accuracy / macro-F1 / 就医召回 / 假安慰 |
+| OCR 评测 | 9 张，3 版式 × 3 | parser 级 rowF1 / valueExact / fieldF1 |
+| 浏览器 E2E | 通过 | 登录 → 建档 → OCR → 归档 → 风险 → 趋势 → 计划 → 后台 |
+| Android | 模拟器通过 | 登录、概览、报告、风险、计划 |
+| PaddleOCR 实机 | 通过 | A/B/C 各 3 行，置信度约 92%–99% |
+
+> 80 例与 9 张图都是按规则/版式构造的合成数据，用于回归，**不代表临床泛化**。所有阈值均为示例，需医学背景人员复核。
+
+## 项目结构
+
+```text
+app/                  FastAPI 后端：api / services / repositories / domain / agents / ocr
+frontend/             React 用户端 + 后台；android/ 为 Capacitor 工程
+frontend/paper-prototype/  纸艺设计原型（视觉基准）
+desktop_admin/        Windows PyWebView 管理壳
+tests/                pytest + Agent 80 例 + OCR 9 张
+demo-data/ocr/        A/B/C 合成样例与标注
+docs/                 需求、架构、DB、API、测试、部署、答辩文档
+docs/assets/          README 截图与封面
+release/              本地 APK/EXE 产物（gitignored）
 ```
 
-> 单容器 + `./data` 卷；OCR 默认不安装（`INSTALL_OCR=false`），识别不可用时前端提示手工录入。
-> 需要 OCR 时设置 `INSTALL_OCR=true` 并重新构建；PaddleOCR 依赖体积较大，模型可用性需在目标机器确认。
-> 国内网络构建缓慢时设置 `APT_MIRROR=mirrors.tuna.tsinghua.edu.cn` 与 `PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`。Docker Engine 29 的 `docker compose build`（bake）可能失败且无有效日志；此时改用 `docker buildx build ... --load .`，再 `docker compose up -d --no-build`。`scripts/start.ps1` 已内置回退。
-> 首次运行可执行 `.\scripts\start.ps1` 自动生成 `.env` 并等待健康检查。
-> Docker 内固定 `APP_ENV=docker`（关闭 `/docs`）；`./data` 绑定挂载保留 SQLite 和上传文件。
-> Linux 主机若容器用户 UID 10001 无写权限，先执行 `sudo chown -R 10001:10001 ./data`；Windows Docker Desktop 通常无需处理。
+## 文档
 
-## 测试
+- [需求规格与验收](docs/02_需求规格与验收标准.md)
+- [系统架构与技术选型](docs/03_系统架构与技术选型.md)
+- [数据库设计](docs/04_数据库设计.md)
+- [智能体设计专章](docs/05_智能体设计专章.md)
+- [OCR 三版式适配](docs/06_OCR三版式适配方案.md)
+- [API 接口契约](docs/07_API接口契约.md)
+- [测试计划与智能体评测](docs/10_测试计划与智能体评测.md)
+- [部署与交付](docs/11_部署与交付指南.md)
+- [分工与贡献量](docs/13_分工进度与贡献量.md)
+- [答辩提纲与脚本](docs/14_实验报告16章写作提纲与答辩脚本.md)
+- [Android 构建与联调](ANDROID_BUILD.md)
+- [Windows 管理端](WINDOWS_ADMIN.md)
+- [医学复核清单](MEDICAL_REVIEW.md)（待医学复核）
+- [手工 QA 清单](MANUAL_QA_CHECKLIST.md)
 
-```bash
-pytest -q
-python scripts/evaluate_agent.py    # 80 例 Agent 评测
-python scripts/evaluate_ocr.py      # 3 版式 × 3 例解析器评测
-cd frontend && npm run build
-```
+## 团队
 
-> Agent/OCR 评测均为合成数据；OCR 解析器评测与 PaddleOCR 真机推理分开记录。
-> 所有医学阈值均为示例，需医学复核。
+| 姓名 | 课程角色 | 主要工作 |
+|---|---|---|
+| 曹立硕 | 组长 / 架构师 | 架构、DB、API、规则引擎、OCR 集成、加密、部署 |
+| 胡祺 | 配置管理员 | 前端设计系统与页面、后台 UI、Git/CI、文档、演示 |
+| 傅万涛 | 测试经理 | 测试计划、E2E/安全/性能、Agent/OCR 评测、缺陷分级 |
 
-## 交付验证
+## 已知限制
 
-- [MANUAL_QA_CHECKLIST.md](MANUAL_QA_CHECKLIST.md) — 浏览器逐项验收清单
-- [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md) — 18 条规则/参考区间/文案复核表，状态：**待医学复核**
-- 本机实测：90 pytest；浏览器 E2E 全流程；PaddleOCR A/B/C；Android 模拟器登录与 4 个主页面；Windows EXE 启动加载。
+- 演示数据为合成数据；阈值与参考区间需医学复核。
+- OCR 的 C 版式（无框线拍照）真实场景覆盖有限；透视、阴影、印章、手写批注会降低识别率。
+- 80 例 Agent 评测与 9 张 OCR 评测为自编回归集，不代表临床泛化。
+- 规则在线 CRUD / dry-run / 发布回滚为 P2；当前规则只读可查、版本化。
+- Android 为 debug APK；真机需同一 Wi-Fi 与局域网地址。
+- 单容器 SQLite 适合家庭/课堂演示，不适合多租户高并发。
 
----
+## License
 
-## 重要提醒
+[MIT](LICENSE) © 2026 曹立硕、胡祺、傅万涛
 
-- 课程 PDF 要求 3-5 人，本组 3 人，已按课程建议设置组长/架构师、配置管理员、测试经理三个角色。
-- 老师已确认安卓为硬性要求：用户端按 Capacitor Android 交付，Windows 负责后台管理。
-- 所有医学阈值均为示例，需按实验室参考区间配置并由医学背景的人复核；系统只做风险提示，不构成诊断。
-- 演示数据必须合成/脱敏；不要把真实报告、密钥、数据库备份提交到 Git。
+字体 Ma Shan Zheng / Gaegu 使用 SIL Open Font License 1.1；本项目是课程设计，不是医疗器械，不构成诊断或治疗建议。
