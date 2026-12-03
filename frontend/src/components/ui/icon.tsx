@@ -17,7 +17,9 @@ type IconName =
   | "edit"
   | "trash"
   | "upload"
-  | "file";
+  | "file"
+  | "ocr"
+  | "arrow";
 
 const paths: Record<IconName, string> = {
   overview: "M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5",
@@ -39,6 +41,8 @@ const paths: Record<IconName, string> = {
   trash: "M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6",
   upload: "M12 16V4M7 9l5-5 5 5M4 17v3h16v-3",
   file: "M6 3h9l4 4v14H6zM15 3v5h4",
+  ocr: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8M12 8v8",
+  arrow: "M5 12h14M13 6l6 6-6 6",
 };
 
 export function Icon({
@@ -67,9 +71,7 @@ export function Icon({
       role={label ? "img" : undefined}
       aria-label={label}
     >
-      {paths[name].split("M").filter(Boolean).map((segment, index) => (
-        <path key={index} d={`M${segment}`} />
-      ))}
+      <path d={paths[name]} />
     </svg>
   );
 }

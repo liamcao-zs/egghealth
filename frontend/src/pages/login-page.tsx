@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useForm } from "react-hook-form";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { Button, Field, InlineError, Input } from "../components/ui";
+import logoEgg from "../assets/logo-egg.png";
+import nightScene from "../assets/login-night.svg";
 import { ApiError } from "../lib/api";
 import { getApiBase, isNativeApp, setApiBase } from "../lib/server-config";
 import { useAuth } from "../app/auth-context";
@@ -59,67 +61,95 @@ export function LoginPage() {
   });
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-bg px-4 pt-[16vh] sm:items-center sm:pt-0">
-      <section className="w-full max-w-[360px] rounded-card border border-line px-6 py-8">
-        <div className="mb-7">
-          <h1 className="text-xl font-medium text-text">康迹</h1>
-          <p className="mt-1 text-sm text-text-2">体检报告追踪与风险提示</p>
+    <main className="login-page">
+      <section className="login-art" aria-hidden="true">
+        <img src={nightScene} alt="" />
+        <div
+          className="login-art-copy torn"
+          style={{ "--tear": "var(--paper)" } as CSSProperties}
+        >
+          <p className="kicker">EggHealth · 家庭健康档案</p>
+          <p className="line">
+            体检报告，
+            <br />
+            收进一本小册子。
+          </p>
         </div>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          {serverError ? <InlineError message={serverError} /> : null}
-          <Field label="用户名" htmlFor="username" error={errors.username?.message}>
-            <Input
-              id="username"
-              autoComplete="username"
-              autoFocus
-              aria-invalid={Boolean(errors.username)}
-              {...register("username")}
+      </section>
+      <div className="login-panel">
+        <section
+          className="login-card torn"
+          style={{ "--tear": "var(--paper-raised)" } as CSSProperties}
+        >
+          <span className="tape" aria-hidden="true" />
+          <div className="login-brand">
+            <img
+              src={logoEgg}
+              alt=""
+              aria-hidden="true"
+              className="login-brand-logo"
             />
-          </Field>
-          <Field label="密码" htmlFor="password" error={errors.password?.message}>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              aria-invalid={Boolean(errors.password)}
-              {...register("password")}
-            />
-          </Field>
-          {native ? (
-            <Field
-              label="服务器地址"
-              htmlFor="server-url"
-              hint="Windows 后端地址，含 /api/v1。模拟器默认 10.0.2.2；真机填电脑局域网 IP。"
-            >
+            <h1 className="font-cream login-brand-name">EggHealth</h1>
+          </div>
+          <form onSubmit={onSubmit} className="login-form" noValidate>
+            {serverError ? <InlineError message={serverError} /> : null}
+            <Field label="用户名" htmlFor="username" error={errors.username?.message}>
               <Input
-                id="server-url"
-                type="url"
-                inputMode="url"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={serverUrl}
-                onChange={(event) => setServerUrl(event.target.value)}
-                placeholder="http://192.168.1.10:8080/api/v1"
+                id="username"
+                autoComplete="username"
+                autoFocus
+                aria-invalid={Boolean(errors.username)}
+                {...register("username")}
               />
             </Field>
+            <Field label="密码" htmlFor="password" error={errors.password?.message}>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                aria-invalid={Boolean(errors.password)}
+                {...register("password")}
+              />
+            </Field>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={isSubmitting}
+              className="login-submit"
+            >
+              登录
+            </Button>
+          </form>
+          {native ? (
+            <details className="server-box">
+              <summary>服务器地址（家庭部署）</summary>
+              <div className="server-inner">
+                <Input
+                  id="server-url"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  aria-label="服务器地址"
+                  value={serverUrl}
+                  onChange={(event) => setServerUrl(event.target.value)}
+                  placeholder="http://192.168.1.10:8080/api/v1"
+                />
+                <p className="server-hint">
+                  Windows 后端地址，含 /api/v1。模拟器默认 10.0.2.2；真机填电脑局域网 IP。
+                </p>
+              </div>
+            </details>
           ) : null}
-          <Button
-            type="submit"
-            variant="primary"
-            loading={isSubmitting}
-            className="w-full"
-          >
-            登录
-          </Button>
-        </form>
-        {import.meta.env.DEV ? (
-          <p className="mt-6 text-xs leading-5 text-text-3">
-            演示账号：demo / Demo@2026（普通用户）
-            <br />
-            管理员：admin / Admin@2026（仅开发环境显示）
-          </p>
-        ) : null}
-      </section>
+          {import.meta.env.DEV ? (
+            <p className="login-demo-hint">
+              演示账号：demo / Demo@2026（普通用户）
+              <br />
+              管理员：admin / Admin@2026（仅开发环境显示）
+            </p>
+          ) : null}
+        </section>
+      </div>
     </main>
   );
 }

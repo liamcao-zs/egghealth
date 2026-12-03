@@ -1,24 +1,15 @@
+@import "./paper.css";
+@import "./app.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f8;
-  --line: #e9e9ec;
-  --line-strong: #dcdce0;
-  --text: #17171a;
-  --text-2: #6a6a73;
-  --text-3: #9b9ba4;
-  --accent: #10695c;
-  --accent-weak: #edf4f2;
-  --risk-attention: #a9761a;
-  --risk-revisit: #b0501e;
-  --risk-doctor: #a32b22;
-  --chart-grid: #f2f2f4;
-  --chart-band: rgba(0, 0, 0, 0.04);
-  color-scheme: light;
-}
+/*
+ * 纸艺换肤：语义 token 已在 paper.css 中重映射；
+ * 这里保留少量基础排版与纸纹背景。
+ * shortcut: 纸纹用内联 SVG 噪声，未做暗色模式；需要夜间纸色时再加 data-theme。
+ */
 
 @layer base {
   html {
@@ -30,6 +21,12 @@
     font-variant-numeric: tabular-nums;
     margin: 0;
     min-width: 320px;
+    font-size: 16px;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-attachment: fixed;
   }
   *:focus-visible {
     outline: 2px solid var(--accent);
@@ -45,13 +42,18 @@
 
 @layer components {
   .input-base {
-    @apply h-9 w-full rounded border border-line bg-bg px-3 text-base text-text placeholder:text-text-3 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-bg-subtle disabled:text-text-3;
+    @apply w-full rounded border border-line bg-bg-raised px-3 text-text placeholder:text-text-3 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:bg-bg-subtle disabled:text-text-3;
+    min-height: 40px;
+    font-size: 15px;
+    box-shadow: var(--shadow-inset-paper);
   }
+  textarea.input-base { min-height: 96px; padding-block: 8px; line-height: 1.65; }
   .table-base {
     @apply w-full border-collapse text-sm;
   }
   .table-base th {
-    @apply border-b border-line px-3 py-2 text-left text-xs font-normal text-text-3;
+    @apply border-b border-line bg-bg-subtle px-3 py-2 text-left text-xs font-normal text-text-2;
+    letter-spacing: 0.02em;
   }
   .table-base td {
     @apply border-b border-line px-3 py-2 text-left align-middle;
@@ -67,7 +69,9 @@
   }
   .prose-clinical p,
   .prose-clinical li {
-    @apply mb-3 text-sm leading-7 text-text-2;
+    @apply mb-3 text-text-2;
+    font-size: 15px;
+    line-height: 1.9;
   }
   .prose-clinical ul {
     @apply mb-3 list-disc pl-5;

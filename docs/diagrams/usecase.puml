@@ -1,5 +1,5 @@
 @startuml
-' HealthTrace 用例图（草稿，报告前用 StarUML/PlantUML 精修）
+' EggHealth 用例图（草稿，报告前用 StarUML/PlantUML 精修）
 left to right direction
 skinparam packageStyle rectangle
 skinparam actorStyle awesome
@@ -9,7 +9,7 @@ actor "管理员\nADMIN" as A
 actor "OCR 服务" as O
 actor "规则引擎 Agent" as R
 
-rectangle "康迹 HealthTrace" {
+rectangle "EggHealth" {
   usecase "登录 / 登出" as UC01
   usecase "管理家庭成员" as UC02
   usecase "手工录入报告" as UC03

@@ -16,7 +16,7 @@
 cd F:\RJGCkeshe\desktop_admin
 python -m pip install -r requirements-desktop.txt
 .\build.ps1
-# 产物：dist\HealthTraceAdmin.exe
+# 产物：dist\EggHealthAdmin.exe
 ```
 
 后端先启动：

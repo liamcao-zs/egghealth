@@ -1,9 +1,9 @@
-# 康迹 HealthTrace · Lite 版文档索引
+# EggHealth · Lite 版文档索引
 
 > 课程：《软件工程》课程设计（2026 试行版）
 > 题目：08 个人体检报告追踪与健康风险预警系统
-> 团队：曹立硕、胡祺（2 人）
-> 平台：Windows 电脑端（按你修改后的题目；安卓待老师确认，必要时 Capacitor 兜底）
+> 团队：曹立硕（组长/架构师）、胡祺（配置管理员）、傅万涛（测试经理）
+> 平台：Android 用户端（Capacitor）+ Windows 后台管理（PyWebView）
 > 版本：**Lite 版（Python + SQLite + 单容器）** · 2026-10-31
 
 ---
@@ -18,12 +18,12 @@
 
 | # | 决策 | 结论 |
 |---|---|---|
-| L1 | 交付 | Windows 浏览器/PWA；单 Docker 容器；不做安卓（除非老师硬性要求） |
+| L1 | 交付 | Android APK + Windows 后台 + 单 Docker 容器；老师已确认安卓为硬性要求 |
 | L2 | 后端 | Python 3.11 + FastAPI（IoT 更熟、代码少） |
 | L3 | 数据库 | SQLite 单文件（课程允许；零运维） |
 | L4 | OCR | PaddleOCR 进程内懒加载；3 版式；失败回退手工 |
 | L5 | 智能体 | 规则引擎 15-18 条；≥3 类分支；判定依据可查；80 例小评测 |
-| L6 | 前端 | React 18 + TS + Tailwind + Recharts；严格按 `前端提示词.txt` |
+| L6 | 前端 | React 18 + TS + Tailwind + Recharts；视觉以 `frontend/paper-prototype/` 纸艺原型为基准 |
 | L7 | 加密 | AES-256-GCM 字段/文件；密钥环境变量 |
 | L8 | 协作 | GitHub 私有仓库 + 短分支 + PR；贡献量 Excel 可先自己填大概，别编 |
 
@@ -49,7 +49,6 @@
 | [12 开源调研](12_开源项目调研与借鉴.md) | Health-Flow/ponytail/许可证 | 写报告 |
 | [13 分工与贡献量](13_分工进度与贡献量.md) | 6 周计划/Excel 模板；按 01 调整 | 每周 |
 | [14 报告与答辩](14_实验报告16章写作提纲与答辩脚本.md) | 40 页/PPT/视频/问答 | 第 5-6 周 |
-| [15 启动提示词](15_CLAUDE.md模板与开发启动提示词.md) | CLAUDE.md/Phase 0-6 | 开工时 |
 | [UML 图源](diagrams/README.md) | 用例/类图/顺序图 PlantUML | 报告 |
 | [团队贡献量模板](团队贡献量模板.csv) / [智能体贡献量模板](智能体贡献量模板.csv) | Excel 先填大概 | 每周 |
 
@@ -58,7 +57,7 @@
 ## 4. 在另一个聊天框怎么用
 
 1. 先把 `docs/` 和根 `README.md` 提交进仓库。
-2. 第一次只发 [15](15_CLAUDE.md模板与开发启动提示词.md) 的 **Phase 0**：只读文档、出计划，不写代码。
+2. 第一次先读根目录 [CLAUDE.md](../CLAUDE.md) 与 `docs/01`：只读文档、出计划，不写代码。
 3. 按 Phase 1→6 逐个阶段；每阶段 `pytest`/`npm run build`、过验收、打 tag。
 4. 每次 `/ponytail full`；提交前 `/ponytail-review`。
 5. 不要一次让它生成整个项目；不要让它自创医学阈值。
@@ -91,7 +90,7 @@
 
 ## 7. 现在先做 5 件事
 
-1. 发邮件问老师：安卓是否硬性、2 人组是否允许；截图存档。
+1. 发邮件问老师：安卓是否硬性；提交 3 人分工表，截图存档。
 2. 建 GitHub 私有仓库，提交 `docs/` + `README.md`。
 3. 新聊天框发 Phase 0 提示词，只出计划。
 4. 第一周只做骨架/登录/成员/DB；不要先做 OCR/规则。

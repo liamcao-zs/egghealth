@@ -33,9 +33,12 @@ def save_encrypted(
     filename = f"{uuid.uuid4().hex}{safe_suffix}.enc"
     path = root / filename
     path.write_text(encrypt_bytes(data), encoding="ascii")
-    relative = str(path.relative_to(Path(get_settings().database_path).parent)).replace(
-        "\\", "/"
-    )
+    # The stored path is relative to the data dir. Resolve that base first:
+    # DATABASE_PATH is relative locally but the upload root resolves to an
+    # absolute path (e.g. /app/data/uploads in Docker), so mixing the two
+    # raises ValueError under relative_to().
+    base = Path(get_settings().database_path).parent.resolve()
+    relative = path.relative_to(base).as_posix()
     return relative, hashlib.sha256(data).hexdigest(), len(data)
 
 

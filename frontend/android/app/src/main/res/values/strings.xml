@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">康迹</string>
-    <string name="title_activity_main">康迹</string>
-    <string name="package_name">com.healthtrace.app</string>
-    <string name="custom_url_scheme">com.healthtrace.app</string>
+    <string name="app_name">EggHealth</string>
+    <string name="title_activity_main">EggHealth</string>
+    <string name="package_name">com.egghealth.app</string>
+    <string name="custom_url_scheme">com.egghealth.app</string>
 </resources>

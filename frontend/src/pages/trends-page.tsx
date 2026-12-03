@@ -78,7 +78,11 @@ export function TrendsPage() {
     <>
       <PageHeader
         title="指标趋势"
-        description="最多选择 5 个指标；参考区间带与异常点按当前成员的报告绘制。"
+        description={
+          member
+            ? `${member.name} · 最多同时看 5 个指标，参考区间与异常点来自已确认报告`
+            : undefined
+        }
         actions={
           member ? (
             <Button onClick={() => navigate(`/members/${member.id}/reports`)}>
@@ -88,64 +92,64 @@ export function TrendsPage() {
         }
       />
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {codes.map((code) => (
-            <span
-              key={code}
-              className="inline-flex h-8 items-center gap-2 rounded border border-line px-2.5 text-sm text-text"
-            >
-              {indicatorMap.get(code)?.name ?? code}
-              <button
-                type="button"
-                aria-label={`移除 ${indicatorMap.get(code)?.name ?? code}`}
-                className="text-text-3 hover:text-text"
-                onClick={() => update(codes.filter((item) => item !== code))}
-              >
-                ×
-              </button>
-            </span>
-          ))}
-          {codes.length < 5 ? (
-            <Select
-              className="w-44"
-              value=""
-              aria-label="添加指标"
-              onChange={(event) => {
-                if (event.target.value) update([...codes, event.target.value]);
-              }}
-            >
-              <option value="">+ 选择指标</option>
-              {available.map((item) => (
-                <option key={item.code} value={item.code}>
-                  {item.name}
-                </option>
+      <div className="eh-card">
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+          <div className="min-w-0 flex-1">
+            <p className="mb-1.5 text-xs text-text-2">指标</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {codes.map((code) => (
+                <span key={code} className="eh-chip is-active">
+                  {indicatorMap.get(code)?.name ?? code}
+                  <button
+                    type="button"
+                    aria-label={`移除 ${indicatorMap.get(code)?.name ?? code}`}
+                    className="ml-0.5 text-text-2 hover:text-text"
+                    onClick={() => update(codes.filter((item) => item !== code))}
+                  >
+                    ×
+                  </button>
+                </span>
               ))}
-            </Select>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-1 rounded border border-line p-0.5">
-          {RANGE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => update(codes, option.value)}
-              className={
-                range === option.value
-                  ? "rounded bg-bg-subtle px-3 py-1 text-sm font-medium text-text"
-                  : "rounded px-3 py-1 text-sm text-text-2 hover:text-text"
-              }
-            >
-              {option.label}
-            </button>
-          ))}
+              {codes.length < 5 ? (
+                <Select
+                  className="w-44"
+                  value=""
+                  aria-label="添加指标"
+                  onChange={(event) => {
+                    if (event.target.value) update([...codes, event.target.value]);
+                  }}
+                >
+                  <option value="">+ 选择指标</option>
+                  {available.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.name}
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs text-text-2">时间范围</p>
+            <div className="eh-seg" role="group" aria-label="时间范围">
+              {RANGE_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={range === option.value}
+                  onClick={() => update(codes, option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       {trends.isLoading ? (
         <div className="space-y-4">
-          <Skeleton className="h-72 rounded-card" />
-          <Skeleton className="h-40 rounded-card" />
+          <Skeleton className="h-80 rounded-card" />
         </div>
       ) : trends.isError ? (
         <ErrorState
@@ -153,7 +157,7 @@ export function TrendsPage() {
           action={<Button onClick={() => void trends.refetch()}>重试</Button>}
         />
       ) : trends.data && trends.data.series.length > 0 ? (
-        <div className="space-y-7">
+        <div className="eh-stack-lg">
           {trends.data.series.map((series) => (
             <SeriesSection key={series.indicatorCode} series={series} />
           ))}
@@ -180,83 +184,87 @@ export function TrendsPage() {
 
 function SeriesSection({ series }: { series: TrendSeries }) {
   return (
-    <section className="rounded-card border border-line">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-5 py-4">
+    <section className="eh-card eh-card--flush">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div>
-          <h2 className="text-base font-medium text-text">{series.indicatorName}</h2>
-          <p className="mt-0.5 text-xs text-text-3">{series.unit}</p>
+          <h2 className="font-hand text-[22px] leading-tight text-text">
+            {series.indicatorName}
+          </h2>
+          <p className="mt-0.5 text-xs text-text-2">
+            {series.unit}
+            {series.points.length > 0 ? ` · ${series.points.length} 次采样` : ""}
+          </p>
         </div>
         {series.points.length > 0 ? (
           <div className="text-right">
-            <p className="text-3xl font-medium text-text">
+            <p className="data-font text-[30px] font-semibold leading-none text-text">
               {series.summary.latest}
-              <span className="ml-1 text-sm font-normal text-text-3">{series.unit}</span>
+              <span className="ml-1 text-sm font-normal text-text-2">{series.unit}</span>
             </p>
-            <p className="text-xs text-text-3">{series.summary.latestDate}</p>
+            <p className="mt-1 text-xs text-text-3">{series.summary.latestDate}</p>
           </div>
         ) : null}
       </div>
-      <div className="px-4 py-4">
+
+      <div className="px-3 pb-3 pt-4 sm:px-5">
         {series.points.length > 0 ? (
           <>
-            <TrendChart series={series} />
-            <p className="mt-2 text-sm text-text-2">{series.summary.text}</p>
+            <TrendChart series={series} height={300} />
+            <p className="mt-3 text-sm leading-6 text-text-2">{series.summary.text}</p>
           </>
         ) : (
-          <p className="py-6 text-center text-sm text-text-2">{series.summary.text}</p>
+          <p className="py-8 text-center text-sm text-text-2">{series.summary.text}</p>
         )}
       </div>
+
       {series.points.length > 0 ? (
-        <div className="overflow-x-auto border-t border-line">
-          <table className="table-base min-w-[520px]">
-            <thead>
-              <tr>
-                <th scope="col">日期</th>
-                <th scope="col" className="text-right">
-                  值
-                </th>
-                <th scope="col">参考范围</th>
-                <th scope="col">状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...series.points].reverse().map((point, index) => (
-                <tr
-                  key={`${point.date}-${index}`}
-                  className={
-                    point.flag === "H"
-                      ? "border-l-2 border-l-risk-revisit"
-                      : point.flag === "L"
-                        ? "border-l-2 border-l-risk-attention"
-                        : undefined
-                  }
-                >
-                  <td className="text-text-2">{point.date}</td>
-                  <td className="text-right font-medium text-text">
-                    {point.value} {series.unit}
-                  </td>
-                  <td className="text-text-2">
-                    {point.refLower ?? "—"}–{point.refUpper ?? "—"}
-                  </td>
-                  <td
-                    className={
-                      point.flag === "H"
-                        ? "text-risk-revisit"
-                        : point.flag === "L"
-                          ? "text-risk-attention"
-                          : "text-text-2"
-                    }
-                  >
-                    {flagLabel(point.flag)}
-                  </td>
+        <details className="border-t border-line px-5">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 text-xs text-text-2 [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true">›</span> 查看数据表
+          </summary>
+          <div className="overflow-x-auto pb-4">
+            <table className="eh-report-table min-w-[520px]">
+              <thead>
+                <tr>
+                  <th scope="col">日期</th>
+                  <th scope="col" className="text-right">值</th>
+                  <th scope="col">参考范围</th>
+                  <th scope="col">状态</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {[...series.points].reverse().map((point, index) => (
+                  <tr key={`${point.date}-${index}`}>
+                    <td className="data-font">{point.date}</td>
+                    <td className="text-right">
+                      <span className="data-font font-medium text-text">
+                        {point.value} {series.unit}
+                      </span>
+                    </td>
+                    <td className="data-font">
+                      {point.refLower ?? "—"}–{point.refUpper ?? "—"}
+                    </td>
+                    <td
+                      className={
+                        point.flag === "H"
+                          ? "text-risk-revisit"
+                          : point.flag === "L"
+                            ? "text-risk-attention"
+                            : "text-text-2"
+                      }
+                    >
+                      {flagLabel(point.flag)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       ) : null}
-      <div className="border-t border-line px-5 py-3 text-xs text-text-3">
-        异常点颜色不是唯一信息，表格同时给出文字状态。
+
+      <div className="border-t border-line px-5 py-2.5 text-2xs text-text-2">
+        趋势线按原始测量值连接；单次异常保留原点，便于对照报告。
       </div>
     </section>
   );

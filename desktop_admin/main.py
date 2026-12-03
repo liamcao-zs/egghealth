@@ -7,7 +7,7 @@ from pathlib import Path
 
 import webview
 
-APP_TITLE = "康迹 · 后台管理"
+APP_TITLE = "EggHealth · 后台管理"
 DEFAULT_URL = "http://127.0.0.1:8080"
 
 

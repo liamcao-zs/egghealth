@@ -318,8 +318,8 @@ export function ReportNewPage() {
         title={draftId ? "编辑草稿" : "报告录入"}
         description={
           member
-            ? `${member.name} · 日期不能晚于今天；保存草稿后仍可修改。`
-            : "录入体检指标。"
+            ? `${member.name} · 逐项录入，确认归档后自动评估`
+            : "录入体检指标"
         }
         actions={
           member ? (
@@ -337,7 +337,8 @@ export function ReportNewPage() {
         />
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="eh-card">
+      <div className="eh-form-grid">
         <Field label="体检日期" htmlFor="exam-date" className="required">
           <Input
             id="exam-date"
@@ -377,10 +378,11 @@ export function ReportNewPage() {
           />
         </Field>
       </div>
+      </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line px-4 py-3">
+      <div className="eh-toolbar">
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-sm text-text-2" htmlFor="add-indicator">
+          <label className="text-xs text-text-2" htmlFor="add-indicator">
             添加指标
           </label>
           <Select
@@ -402,8 +404,11 @@ export function ReportNewPage() {
             ))}
           </Select>
         </div>
-        <p className="text-sm text-text-2">
-          已录入 {rows.length} 项 · {abnormalCount} 项异常
+        <p className="eh-toolbar-end text-sm text-text-2">
+          已录入 <span className="data-font text-text">{rows.length}</span> 项 ·{" "}
+          <span className={abnormalCount > 0 ? "text-risk-revisit" : ""}>
+            {abnormalCount} 项异常
+          </span>
         </p>
       </div>
 
@@ -581,7 +586,7 @@ export function ReportNewPage() {
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 mt-6 border-t border-line bg-bg py-3">
+      <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-10 mt-6 border-t border-line bg-bg/95 py-3 backdrop-blur-[2px] md:bottom-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-text-3">确认归档后将触发风险评估；草稿可继续修改。</p>
           <div className="flex gap-2">

@@ -1,4 +1,4 @@
-package com.healthtrace.app;
+package com.egghealth.app;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -206,8 +206,8 @@ export function AdminIndicatorsPage() {
           action={<Button onClick={openCreate}>新建指标</Button>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
-          <table className="table-base min-w-[820px]">
+        <div className="overflow-x-auto eh-card eh-card--flush">
+          <table className="eh-report-table min-w-[820px]">
             <thead>
               <tr>
                 <th scope="col">编码</th>
@@ -381,7 +381,7 @@ export function AdminIndicatorsPage() {
             <Skeleton className="h-20 rounded" />
           ) : ranges.data && ranges.data.items.length > 0 ? (
             <div className="overflow-x-auto rounded border border-line">
-              <table className="table-base min-w-[560px]">
+              <table className="eh-report-table min-w-[560px]">
                 <thead>
                   <tr>
                     <th scope="col">维度</th>

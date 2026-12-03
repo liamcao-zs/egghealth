@@ -5,14 +5,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: { DEFAULT: "#FFFFFF", subtle: "#F7F7F8" },
-        line: { DEFAULT: "#E9E9EC", strong: "#DCDCE0" },
-        text: { DEFAULT: "#17171A", 2: "#6A6A73", 3: "#9B9BA4" },
-        accent: { DEFAULT: "#10695C", weak: "#EDF4F2" },
+        bg: { DEFAULT: "#F6F1E6", subtle: "#EDE6D6", raised: "#FFFCF4" },
+        paper: { DEFAULT: "#F6F1E6", raised: "#FFFCF4", deep: "#EDE6D6", edge: "#E3DACA" },
+        line: { DEFAULT: "#D8CFBE", strong: "#C2B7A2" },
+        text: { DEFAULT: "#23211D", 2: "#5E594F", 3: "#6A6458" },
+        ink: { DEFAULT: "#23211D", 2: "#5E594F", 3: "#6A6458" },
+        accent: { DEFAULT: "#10695C", weak: "#E2EEE9", ink: "#0C5449" },
         risk: {
-          attention: "#A9761A",
-          revisit: "#B0501E",
-          doctor: "#A32B22",
+          attention: "#7E570F",
+          revisit: "#8F3D14",
+          doctor: "#8A2119",
           "attention-bg": "#FBF6EA",
           "revisit-bg": "#FBF0EA",
           "doctor-bg": "#FAEEED",
@@ -20,6 +22,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          "Ma Shan Zheng",
           "Inter",
           "-apple-system",
           "Segoe UI",
@@ -29,6 +32,8 @@ export default {
           "Noto Sans SC",
           "sans-serif",
         ],
+        hand: ["Segoe Print", "Bradley Hand", "Kaiti SC", "KaiTi", "STKaiti", "serif"],
+        cream: ["Gaegu", "Segoe Print", "Bradley Hand", "cursive"],
       },
       fontSize: {
         "2xs": ["11px", "1.5"],
@@ -41,11 +46,16 @@ export default {
       },
       borderRadius: {
         DEFAULT: "8px",
-        card: "10px",
+        card: "14px",
+        tight: "8px",
+        ctl: "6px",
         tag: "4px",
       },
       boxShadow: {
         float: "0 1px 2px rgba(0,0,0,.04), 0 8px 24px -8px rgba(0,0,0,.10)",
+        paper: "0 1px 0 rgba(35,33,29,.06), 0 10px 20px -14px rgba(35,33,29,.35)",
+        lift: "0 14px 28px -20px rgba(35,33,29,.45)",
+        sticker: "0 1px 0 rgba(35,33,29,.12)",
       },
       spacing: {
         18: "72px",

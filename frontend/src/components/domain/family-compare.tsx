@@ -73,34 +73,44 @@ export function FamilyCompare({ members }: { members: Member[] }) {
     new Set(values.map((value) => value.value).filter((value) => value !== null)).size > 1;
 
   return (
-    <section className="mt-8 border-t border-line pt-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <section className="eh-card">
+      <div className="eh-card-head">
         <div>
-          <h2 className="text-base font-medium text-text">家庭横向对比</h2>
-          <p className="mt-1 text-sm text-text-2">
-            选择 2–5 名成员，按指标对照最近一次已确认报告。
+          <h2>家庭横向对比</h2>
+          <p className="mt-0.5 text-xs text-text-2">
+            选 2–5 名成员，对照最近一次已确认报告。
           </p>
         </div>
-        <Button variant="primary" onClick={() => void run()} loading={loading}>
-          对比最近异常
-        </Button>
+        <div className="eh-card-actions">
+          <Button variant="primary" onClick={() => void run()} loading={loading}>
+            对比最近异常
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        {members.map((member) => (
-          <label
-            key={member.id}
-            className="inline-flex items-center gap-2 text-sm text-text-2"
-          >
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-accent"
-              checked={selected.includes(member.id)}
-              onChange={() => toggleMember(member.id)}
-            />
-            {member.name}
-          </label>
-        ))}
+      <div className="flex flex-wrap gap-2">
+        {members.map((member) => {
+          const active = selected.includes(member.id);
+          return (
+            <button
+              key={member.id}
+              type="button"
+              aria-pressed={active}
+              className={`eh-chip ${active ? "is-active" : ""}`}
+              onClick={() => toggleMember(member.id)}
+            >
+              <span
+                className={`inline-block h-3 w-3 rounded-[2px] border ${
+                  active
+                    ? "border-accent bg-accent text-paper"
+                    : "border-line-strong bg-paper"
+                }`}
+                aria-hidden="true"
+              />
+              {member.name}
+            </button>
+          );
+        })}
       </div>
 
       {error ? (
@@ -121,15 +131,12 @@ export function FamilyCompare({ members }: { members: Member[] }) {
           <>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {codes.map((code) => (
-                <span
-                  key={code}
-                  className="inline-flex items-center gap-2 rounded border border-line px-2 py-1 text-sm text-text"
-                >
+                <span key={code} className="eh-chip is-active">
                   {data.rows.find((row) => row.indicatorCode === code)?.indicatorName ?? code}
                   {codes.length > 1 ? (
                     <button
                       type="button"
-                      className="text-text-3 hover:text-text"
+                      className="text-text-2 hover:text-text"
                       aria-label={`移除 ${
                         data.rows.find((row) => row.indicatorCode === code)?.indicatorName ??
                         code
@@ -169,8 +176,8 @@ export function FamilyCompare({ members }: { members: Member[] }) {
               ) : null}
             </div>
 
-            <div className="mt-3 overflow-x-auto rounded-card border border-line">
-              <table className="table-base min-w-[560px]">
+            <div className="mt-4 overflow-x-auto rounded-tight border border-line">
+              <table className="eh-report-table min-w-[560px]">
                 <thead>
                   <tr>
                     <th scope="col">指标</th>
@@ -223,8 +230,8 @@ export function FamilyCompare({ members }: { members: Member[] }) {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-text-3">
-              差异值只加粗，不染色；参考区间不适用时显示“不适用”。
+            <p className="mt-2 text-xs text-text-2">
+              差异值只加粗，不染色；参考区间不适用时显示「不适用」。
             </p>
           </>
         )

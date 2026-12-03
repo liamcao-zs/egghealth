@@ -12,16 +12,16 @@ export function RiskBadge({
   const key = level && level in riskLabels ? level : "UNKNOWN";
   const tone =
     key === "SEE_DOCTOR"
-      ? "bg-risk-doctor-bg text-risk-doctor"
+      ? "bg-risk-doctor-bg text-risk-doctor border-risk-doctor/25"
       : key === "REVISIT"
-        ? "bg-risk-revisit-bg text-risk-revisit"
+        ? "bg-risk-revisit-bg text-risk-revisit border-risk-revisit/25"
         : key === "ATTENTION"
-          ? "bg-risk-attention-bg text-risk-attention"
-          : "bg-bg-subtle text-text-2";
+          ? "bg-risk-attention-bg text-risk-attention border-risk-attention/25"
+          : "bg-bg-subtle text-text-2 border-line";
   return (
     <span
       className={cn(
-        "inline-flex whitespace-nowrap rounded-tag px-2 py-0.5 text-2xs",
+        "inline-flex whitespace-nowrap rounded-tag border px-2 py-0.5 text-2xs leading-[18px]",
         tone,
         className,
       )}
@@ -40,8 +40,13 @@ export function MemberAvatar({
 }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-bg-subtle text-text-2"
-      style={{ width: size, height: size, fontSize: Math.max(11, size * 0.38) }}
+      className="eh-avatar inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-bg-deep text-text-2 shadow-sticker"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(12, size * 0.4),
+        fontFamily: "var(--font-display)",
+      }}
       aria-hidden="true"
     >
       {initials(name)}
@@ -62,7 +67,7 @@ export function MemberSwitcher({
     return <p className="px-2 text-xs text-text-3">还没有家庭成员</p>;
   }
   return (
-    <div className="rounded-card border border-line p-2">
+    <div className="rounded-tight border border-line bg-bg-raised/60 p-2">
       <label htmlFor="member-switcher" className="sr-only">
         切换当前成员
       </label>

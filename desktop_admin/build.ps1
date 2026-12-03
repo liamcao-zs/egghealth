@@ -12,9 +12,9 @@ if ($LASTEXITCODE -ne 0) { Write-Error "桌面依赖安装失败" }
   --clean `
   --onefile `
   --windowed `
-  --name HealthTraceAdmin `
+  --name EggHealthAdmin `
   main.py
 if ($LASTEXITCODE -ne 0) { Write-Error "PyInstaller 构建失败" }
 
 Copy-Item "server_url.example.txt" "dist\\server_url.example.txt" -Force
-Write-Host "构建完成：$PSScriptRoot\\dist\\HealthTraceAdmin.exe"
+Write-Host "构建完成：$PSScriptRoot\\dist\\EggHealthAdmin.exe"

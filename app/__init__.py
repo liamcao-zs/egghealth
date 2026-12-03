@@ -1,3 +1,3 @@
-"""HealthTrace Lite backend package."""
+"""EggHealth Lite backend package."""
 
 __version__ = "1.0.0"

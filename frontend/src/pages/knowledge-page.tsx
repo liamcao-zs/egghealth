@@ -10,6 +10,7 @@ import {
   Skeleton,
   Tag,
 } from "../components/ui";
+import { Icon } from "../components/ui/icon";
 import { articleApi } from "../lib/api";
 
 const CATEGORIES = [
@@ -55,37 +56,37 @@ export function KnowledgePage() {
         description="指标解释、复查思路与体检准备。内容不构成诊断或治疗建议。"
       />
 
-      <div className="mb-5 flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1">
+      <div className="eh-toolbar">
+        <div className="eh-chips" role="group" aria-label="科普分类">
           {CATEGORIES.map((item) => (
             <button
               key={item.value}
               type="button"
+              aria-pressed={category === item.value}
               onClick={() => update("category", item.value)}
-              className={
-                category === item.value
-                  ? "border-b-2 border-accent px-2 py-1.5 text-sm font-medium text-text"
-                  : "border-b-2 border-transparent px-2 py-1.5 text-sm text-text-2 hover:text-text"
-              }
+              className={`eh-chip ${category === item.value ? "is-active" : ""}`}
             >
               {item.label}
             </button>
           ))}
         </div>
         <form
-          className="flex gap-2"
+          className="eh-toolbar-end"
           onSubmit={(event) => {
             event.preventDefault();
             update("q", query.trim());
           }}
         >
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索标题或摘要"
-            aria-label="搜索科普文章"
-            className="w-52"
-          />
+          <div className="eh-search">
+            <Icon name="search" size={16} />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="搜索标题或摘要"
+              aria-label="搜索科普文章"
+              className="w-full sm:w-56"
+            />
+          </div>
           <Button type="submit">搜索</Button>
         </form>
       </div>
@@ -103,26 +104,24 @@ export function KnowledgePage() {
         />
       ) : articles.data && articles.data.items.length > 0 ? (
         <>
-          <div className="divide-y divide-line border-y border-line">
-            {articles.data.items.map((article) => (
-              <button
-                key={article.slug}
-                type="button"
-                onClick={() => navigate(`/knowledge/${article.slug}`)}
-                className="block w-full px-1 py-4 text-left hover:bg-bg-subtle"
-              >
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-sm font-medium text-text">{article.title}</span>
-                  <Tag>{categoryLabel[article.category] ?? article.category}</Tag>
-                </div>
-                <p className="mt-1 line-clamp-2 max-w-[680px] text-sm leading-6 text-text-2">
-                  {article.summary}
-                </p>
-                <p className="mt-1 text-xs text-text-3">
-                  阅读 {article.readMinutes} 分钟
-                </p>
-              </button>
-            ))}
+          <div className="eh-card eh-card--flush px-3 sm:px-5">
+            <div className="eh-knowledge-list">
+              {articles.data.items.map((article) => (
+                <button
+                  key={article.slug}
+                  type="button"
+                  onClick={() => navigate(`/knowledge/${article.slug}`)}
+                  className="eh-knowledge-item"
+                >
+                  <span className="title">
+                    {article.title}
+                    <Tag>{categoryLabel[article.category] ?? article.category}</Tag>
+                  </span>
+                  <span className="summary">{article.summary}</span>
+                  <span className="meta">阅读 {article.readMinutes} 分钟</span>
+                </button>
+              ))}
+            </div>
           </div>
           {articles.data.totalPages > 1 ? (
             <div className="mt-4 flex justify-end gap-2 text-sm text-text-2">

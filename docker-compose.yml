@@ -4,6 +4,8 @@ services:
       context: .
       args:
         INSTALL_OCR: "${INSTALL_OCR:-false}"
+        APT_MIRROR: "${APT_MIRROR:-deb.debian.org}"
+        PIP_INDEX_URL: "${PIP_INDEX_URL:-}"
     ports:
       - "${APP_PORT:-8080}:8080"
     env_file: .env

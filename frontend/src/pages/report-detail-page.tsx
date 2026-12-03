@@ -190,9 +190,9 @@ export function ReportDetailPage() {
       {error ? <InlineError message={error} /> : null}
 
       {data.needsReview ? (
-        <div className="mb-4 rounded-card border border-line bg-bg-subtle px-4 py-3 text-sm text-text-2">
-          本次有识别结果需要复核。已保留风险级别，但建议核对原图或原始报告。
-        </div>
+        <p className="eh-risk-note">
+          本次有识别结果需要复核。已保留风险级别，建议核对原图或原始报告。
+        </p>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -208,17 +208,21 @@ export function ReportDetailPage() {
             {data.overallLevel ? <RiskBadge level={data.overallLevel} /> : <Tag>未评估</Tag>}
           </div>
 
-          <div className="space-y-6">
+          <div className="eh-stack-md">
             {groups.map((group) => (
-              <section key={group.category} aria-labelledby={`detail-${group.category}`}>
+              <section
+                key={group.category}
+                aria-labelledby={`detail-${group.category}`}
+                className="eh-card eh-card--flush"
+              >
                 <h2
                   id={`detail-${group.category}`}
-                  className="mb-2 text-sm font-medium text-text-2"
+                  className="font-hand border-b border-line px-4 py-3 text-[19px] text-text"
                 >
                   {categoryLabels[group.category] ?? group.category}
                 </h2>
-                <div className="overflow-x-auto rounded-card border border-line">
-                  <table className="table-base min-w-[680px]">
+                <div className="overflow-x-auto">
+                  <table className="eh-report-table min-w-[680px]">
                     <thead>
                       <tr>
                         <th scope="col">项目</th>
@@ -243,8 +247,10 @@ export function ReportDetailPage() {
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-card border border-line p-4">
-            <p className="text-sm font-medium text-text">报告信息</p>
+          <div className="eh-card">
+            <div className="eh-card-head">
+              <h2>报告信息</h2>
+            </div>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-text-3">体检日期</dt>
@@ -274,14 +280,16 @@ export function ReportDetailPage() {
             ) : null}
           </div>
 
-          <div className="rounded-card border border-line p-4">
-            <p className="text-sm font-medium text-text">风险评估</p>
+          <div className="eh-card">
+            <div className="eh-card-head">
+              <h2>风险评估</h2>
+            </div>
             {data.assessmentId ? (
               <div className="mt-2 space-y-2">
                 <RiskBadge level={data.overallLevel} />
                 <button
                   type="button"
-                  className="block text-sm text-accent hover:underline hover:underline-offset-2"
+                  className="block text-sm text-accent-ink underline underline-offset-2"
                   onClick={() => navigate(`/members/${data.memberId}/risk`)}
                 >
                   查看风险分级与判定依据
@@ -321,7 +329,7 @@ export function ReportDetailPage() {
             )}
           </div>
 
-          <p className="text-xs leading-5 text-text-3">
+          <p className="eh-disclaimer">
             本系统用于健康信息整理与风险提示，不构成诊断或治疗建议。
           </p>
         </aside>

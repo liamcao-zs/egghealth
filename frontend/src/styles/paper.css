@@ -1,0 +1,444 @@
+@font-face {
+  font-family: "Gaegu";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Gaegu-400-subset.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Gaegu";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/Gaegu-700-subset.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/MaShanZheng-subset.woff2") format("woff2");
+}
+
+/*
+ * 纸艺换肤 token 与材质。
+ * why: 项目方 2026-11-18 确认前端采用影片的纸艺手作风格，允许突破 docs/08 的纯视觉条款；
+ * 六态、无障碍、数据优先、医学红线仍按原规范执行。
+ * shortcut: 手写体使用系统字体栈，未自托管字体文件；换正式字体时替换 .font-hand。
+ */
+
+:root {
+  /* 纸张 */
+  --paper: #f6f1e6;
+  --paper-raised: #fffcf4;
+  --paper-deep: #ede6d6;
+  --paper-edge: #e3daca;
+
+  /* 墨色 */
+  --ink: #23211d;
+  --ink-2: #5e594f;
+  --ink-3: #6a6458;
+
+  /* 语义映射：沿用旧变量名，让既有组件与图表直接生效 */
+  --bg: var(--paper);
+  --bg-subtle: var(--paper-deep);
+  --line: #d8cfbe;
+  --line-strong: #c2b7a2;
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --accent: #10695c;
+  --accent-weak: #e2eee9;
+
+  /* 风险色：文字用加深版保证 4.5:1；圆点/线条用 base 版 */
+  --risk-attention: #7e570f;
+  --risk-attention-base: #a9761a;
+  --risk-attention-bg: #fbf6ea;
+  --risk-revisit: #8f3d14;
+  --risk-revisit-base: #b0501e;
+  --risk-revisit-bg: #fbf0ea;
+  --risk-doctor: #8a2119;
+  --risk-doctor-base: #a32b22;
+  --risk-doctor-bg: #faeeed;
+
+  --chart-grid: #e7dfd0;
+  --chart-band: rgba(35, 33, 29, 0.05);
+
+  --shadow-paper: 0 1px 0 rgba(35, 33, 29, 0.06), 0 10px 20px -14px rgba(35, 33, 29, 0.35);
+  --shadow-lift: 0 14px 28px -20px rgba(35, 33, 29, 0.45);
+  --shadow-inset-paper: inset 0 1px 2px rgba(35, 33, 29, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-overlay: 220ms;
+  --motion-route: 180ms;
+  --ease-paper: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/*
+ * why: 不用 @layer 包裹，避免 Vite 开发态单独处理被 @import 的文件时报
+ * “@layer components 没有匹配的 @tailwind components”。
+ */
+  .font-hand {
+    font-family: "Ma Shan Zheng", "Kaiti SC", "KaiTi", "STKaiti", serif;
+  }
+
+  /* 大块纸卡：不均匀圆角模拟手裁边缘，投影方向统一为左上光 */
+  .paper-card {
+    background-color: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px;
+    box-shadow: var(--shadow-paper);
+  }
+
+  /* 便签：带一条胶带 */
+  .paper-note {
+    position: relative;
+    background-color: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 12px 14px 11px 15px / 15px 11px 14px 12px;
+    box-shadow: var(--shadow-paper);
+  }
+  .paper-note::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 84px;
+    height: 18px;
+    transform: translateX(-50%) rotate(-1.5deg);
+    background-color: rgba(214, 197, 160, 0.45);
+    border-left: 1px dashed rgba(255, 255, 255, 0.5);
+    border-right: 1px dashed rgba(255, 255, 255, 0.5);
+    pointer-events: none;
+  }
+
+  /* 页面标题下的铅笔线 */
+  .page-title {
+    position: relative;
+    display: inline-block;
+  }
+  .page-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 8%;
+    bottom: -6px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--accent);
+    opacity: 0.55;
+    transform: rotate(-0.6deg);
+  }
+
+  /* 侧栏选中：纸条左侧的色条 */
+  .nav-active-paper {
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  /* 方格纸底：只给趋势图容器用 */
+  .paper-grid {
+    background-image:
+      linear-gradient(var(--chart-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--chart-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+@keyframes paper-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: paper-page-in var(--motion-route) var(--ease-paper) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation-duration: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 报告内容例外：表格保持数据字体与等宽数字，其余界面走手写体 */
+:root {
+  --font-data: "Inter", -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+.table-base,
+.table-base th,
+.table-base td {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 登录页：夜窗纸艺 + 贴胶带信纸（移植自 paper-prototype） */
+:root {
+  --night: #1f2a36;
+  --note-paper: #fbf4dc;
+  --note-edge: #e8dcb6;
+}
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(420px, 0.96fr);
+  background: var(--night);
+  overflow: hidden;
+}
+.login-art {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(24px, 4vw, 56px);
+}
+.login-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.login-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(31, 42, 54, 0) 58%, rgba(31, 42, 54, 0.55) 84%, var(--night) 100%),
+    linear-gradient(to top, rgba(24, 20, 16, 0.34) 0%, rgba(24, 20, 16, 0) 38%);
+}
+.login-art-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 500px;
+  padding: 20px 22px 24px;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(-0.9deg);
+  box-shadow: var(--shadow-lift), inset 0 1px 0 var(--paper-edge);
+}
+.login-art-copy .kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+.login-art-copy .line {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.login-panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(24px, 5vw, 64px) clamp(20px, 4vw, 56px) 48px;
+}
+.login-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift), inset 0 1px 0 var(--paper-edge);
+  padding: 32px 24px 24px;
+  margin-top: 10px;
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.login-brand-logo {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  object-fit: contain;
+  padding: 3px;
+  box-shadow: var(--shadow-paper);
+}
+.login-brand-name {
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+.login-submit {
+  width: 100%;
+}
+.login-demo-hint {
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.torn {
+  position: relative;
+}
+.torn::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: -7px;
+  height: 9px;
+  background: var(--tear, var(--paper-raised));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 96% 35%, 92% 100%, 88% 40%, 83% 100%, 79% 30%, 74% 95%, 69% 45%, 64% 100%, 59% 25%, 54% 95%, 49% 40%, 44% 100%, 39% 30%, 34% 92%, 29% 45%, 24% 100%, 19% 28%, 14% 95%, 9% 40%, 4% 100%, 0 100%);
+  pointer-events: none;
+}
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-1.2deg);
+  background: rgba(243, 214, 165, 0.8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+.server-box {
+  margin-top: 16px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 12px;
+}
+.server-box summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-2);
+  list-style: none;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.server-box summary::-webkit-details-marker { display: none; }
+.server-box .server-inner {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+.server-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+@media (max-width: 1080px) {
+  .login-page { grid-template-columns: 1fr; }
+  .login-art { display: none; }
+  .login-panel { min-height: 100dvh; }
+}
+@media (max-width: 760px) {
+  .login-card { max-width: none; padding: 24px 18px; }
+}
+
+/* 风险页：一张纸的清单（与原型一致） */
+:root {
+  --risk-attention-ink: #7e570f;
+  --risk-revisit-ink: #8f3d14;
+  --risk-doctor-ink: #8a2119;
+}
+.risk-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.risk-verdict .item { display: inline-flex; align-items: baseline; gap: 5px; }
+.risk-verdict strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-data);
+}
+.risk-verdict .is-doctor strong { color: var(--risk-doctor-ink); }
+.risk-verdict .sep { color: var(--line-strong); }
+
+.risk-sheet {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-paper);
+  overflow: hidden;
+}
+.risk-group + .risk-group { border-top: 1px dashed var(--line-strong); }
+.risk-group--SEE_DOCTOR { background: var(--risk-doctor-bg); }
+.risk-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 8px;
+}
+.risk-group-head .rule-line { flex: 1; height: 1px; background: var(--line-strong); opacity: 0.5; }
+.risk-group-head .count { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; font-family: var(--font-data); }
+.risk-group-body { padding: 0 16px 16px; }
+.risk-item {
+  display: grid;
+  gap: 3px;
+  padding: 10px 8px 10px 12px;
+  border-left: 2px solid var(--line-strong);
+}
+.risk-item + .risk-item { border-top: 1px dashed var(--line); }
+.risk-item:hover { background: rgba(255, 252, 244, 0.55); }
+.risk-item .risk-reading { font-size: 13px; color: var(--ink-2); font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.risk-item .risk-reading strong { color: var(--ink); font-size: 14px; font-weight: 600; }
+.risk-item .basis-link {
+  justify-self: start;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.risk-note {
+  margin: 8px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--risk-attention);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.risk-note.is-critical { border-left-color: var(--risk-doctor); color: var(--risk-doctor-ink); }
+.risk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }

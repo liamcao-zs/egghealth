@@ -37,7 +37,21 @@ if ($changed) {
   Write-Host "已补齐 .env 密钥。请单独备份 APP_CRYPTO_KEY；丢失后密文不可恢复。" -ForegroundColor Yellow
 }
 
-docker compose up -d --build
+$ocr = if ($env:INSTALL_OCR) { $env:INSTALL_OCR } else { "false" }
+$mirror = if ($env:APT_MIRROR) { $env:APT_MIRROR } else { "deb.debian.org" }
+$pipIndex = if ($env:PIP_INDEX_URL) { $env:PIP_INDEX_URL } else { "" }
+
+docker compose build
+if ($LASTEXITCODE -ne 0) {
+  # Docker Engine 29's compose bake path fails before reading the Dockerfile;
+  # buildx directly, then start the compose service from that image.
+  Write-Host "docker compose build 失败，改用 buildx 直接构建……" -ForegroundColor Yellow
+  docker buildx build --build-arg INSTALL_OCR=$ocr --build-arg APT_MIRROR=$mirror --build-arg PIP_INDEX_URL=$pipIndex -t rjgckeshe-app:latest --load .
+  if ($LASTEXITCODE -ne 0) { Write-Error "docker buildx 构建失败" }
+  docker compose up -d --no-build
+} else {
+  docker compose up -d
+}
 if ($LASTEXITCODE -ne 0) { Write-Error "docker compose 启动失败" }
 
 $id = (docker compose ps -q app).Trim()
@@ -53,6 +67,6 @@ if (-not $ready) {
   Write-Error "健康检查未通过，见上方日志。"
 }
 
-Write-Host "康迹已启动：http://localhost:8080"
+Write-Host "EggHealth已启动：http://localhost:8080"
 Write-Host "演示账号：demo / Demo@2026；管理员：admin / Admin@2026"
 Write-Host "停止：docker compose down；重置演示：.\scripts\reset-demo.ps1"

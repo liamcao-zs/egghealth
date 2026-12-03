@@ -30,7 +30,11 @@ function localToday(): string {
 const ALLOWED = ["image/jpeg", "image/png", "application/pdf"];
 
 function fileLabel(file: File): string {
-  return `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`;
+  const size =
+    file.size >= 1024 * 1024
+      ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+  return `${file.name} · ${size}`;
 }
 
 export function OcrPage() {
@@ -275,8 +279,8 @@ export function OcrPage() {
         title="拍照识别"
         description={
           member
-            ? `${member.name} · 支持 JPG/PNG/PDF（≤15MB）。识别结果必须人工校对后才能归档。`
-            : "上传体检报告并校对识别结果。"
+            ? `${member.name} · 识别后逐行校对，确认无误再归档`
+            : "上传体检报告并校对识别结果"
         }
         actions={
           member ? (
@@ -289,54 +293,56 @@ export function OcrPage() {
 
       {error ? <InlineError message={error} /> : null}
 
-      <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-        <Field label="体检日期" htmlFor="ocr-exam-date">
-          <Input
-            id="ocr-exam-date"
-            type="date"
-            max={localToday()}
-            value={examDate}
-            onChange={(event) => setExamDate(event.target.value)}
-          />
-        </Field>
-        <Field label="机构（可选）" htmlFor="ocr-institution">
-          <Input
-            id="ocr-institution"
-            value={institution}
-            onChange={(event) => setInstitution(event.target.value)}
-            placeholder="市第一医院体检中心"
-          />
-        </Field>
-        <Field label="报告类型" htmlFor="ocr-report-type">
-          <Select
-            id="ocr-report-type"
-            value={reportType}
-            onChange={(event) => setReportType(event.target.value)}
-          >
-            {Object.entries(reportTypeLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="版式" htmlFor="ocr-layout" hint="自动识别失败时可手动指定">
-          <Select
-            id="ocr-layout"
-            value={layoutHint}
-            onChange={(event) => setLayoutHint(event.target.value)}
-          >
-            <option value="auto">自动</option>
-            <option value="A">A 标准网格表</option>
-            <option value="B">B 分组多栏表</option>
-            <option value="C">C 无框线/拍照</option>
-          </Select>
-        </Field>
+      <div className="eh-card">
+        <div className="eh-form-grid">
+          <Field label="体检日期" htmlFor="ocr-exam-date">
+            <Input
+              id="ocr-exam-date"
+              type="date"
+              max={localToday()}
+              value={examDate}
+              onChange={(event) => setExamDate(event.target.value)}
+            />
+          </Field>
+          <Field label="机构（可选）" htmlFor="ocr-institution">
+            <Input
+              id="ocr-institution"
+              value={institution}
+              onChange={(event) => setInstitution(event.target.value)}
+              placeholder="市第一医院体检中心"
+            />
+          </Field>
+          <Field label="报告类型" htmlFor="ocr-report-type">
+            <Select
+              id="ocr-report-type"
+              value={reportType}
+              onChange={(event) => setReportType(event.target.value)}
+            >
+              {Object.entries(reportTypeLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="版式" htmlFor="ocr-layout" hint="自动识别失败时可手动指定">
+            <Select
+              id="ocr-layout"
+              value={layoutHint}
+              onChange={(event) => setLayoutHint(event.target.value)}
+            >
+              <option value="auto">自动</option>
+              <option value="A">A 标准网格表</option>
+              <option value="B">B 分组多栏表</option>
+              <option value="C">C 无框线/拍照</option>
+            </Select>
+          </Field>
+        </div>
       </div>
 
-      <div className="mt-4">
+      <div className="eh-ocr-grid">
         <div
-          className="flex min-h-[160px] flex-col items-center justify-center rounded-card border border-dashed border-line-strong px-5 py-8 text-center"
+          className="eh-dropzone"
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {
             event.preventDefault();
@@ -355,19 +361,58 @@ export function OcrPage() {
               event.target.value = "";
             }}
           />
-          <p className="text-sm text-text-2">选择文件或拖拽到此处</p>
-          <p className="mt-1 text-xs text-text-3">JPG / PNG / PDF，最大 15MB</p>
-          <Button
-            className="mt-3"
-            onClick={() => fileInput.current?.click()}
-            disabled={uploading || applying}
-          >
-            <Icon name="upload" size={16} />
-            选择文件
-          </Button>
-          {file ? (
-            <p className="mt-3 text-xs text-text-3">{fileLabel(file)}</p>
-          ) : null}
+          <span className="mb-1 text-text-2" aria-hidden="true">
+            <Icon name="upload" size={30} />
+          </span>
+          <h3>把报告放在这里</h3>
+          <p className="hint">
+            支持 JPG / PNG / PDF，单份不超过 15MB。拍摄时让报告四角都落在画面内。
+          </p>
+          <div className="actions">
+            <Button
+              variant="primary"
+              onClick={() => fileInput.current?.click()}
+              disabled={uploading || applying}
+            >
+              选择报告照片
+            </Button>
+            <Button onClick={() => navigate(`/members/${member?.id}/reports/new`)}>
+              手工录入
+            </Button>
+          </div>
+          {file ? <p className="mt-2 text-xs text-text-2">{fileLabel(file)}</p> : null}
+        </div>
+
+        <div className="eh-stack-md">
+          <div className="eh-card">
+            <div className="eh-card-head">
+              <h2>识别范围</h2>
+            </div>
+            <div className="eh-info-list">
+              <div className="row">
+                <span className="k">支持版式</span>
+                <span className="v">标准网格表、分组多栏表、无框线拍照三种。</span>
+              </div>
+              <div className="row">
+                <span className="k">自动提取</span>
+                <span className="v">指标名、数值、单位与参考区间。</span>
+              </div>
+              <div className="row">
+                <span className="k">低置信度</span>
+                <span className="v">低于 80% 的行标为「需确认」，不参与风险判定。</span>
+              </div>
+              <div className="row">
+                <span className="k">隐私</span>
+                <span className="v">原图与识别文本加密保存，本机处理。</span>
+              </div>
+            </div>
+          </div>
+          <div className="eh-sticky-note is-soft">
+            <h2>拍歪了也没关系</h2>
+            <p className="mt-1 text-sm leading-6 text-text-2">
+              识别失败不会生成半份报告。可以重拍，或直接手工录入；已填内容不会丢。
+            </p>
+          </div>
         </div>
       </div>
 
@@ -618,25 +663,20 @@ export function OcrPage() {
             </table>
           </div>
 
-          <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bg py-3">
+          <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom,0px))] z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-bg/95 py-3 backdrop-blur-[2px] md:bottom-0">
             <p className="text-xs text-text-3">
               保存后生成草稿报告；原图与识别结果保留可追溯。
             </p>
-            <div className="flex gap-2">
-              <Button onClick={retry} disabled={applying}>
-                重新识别
-              </Button>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  if (lowConfidence > 0) setConfirmOpen(true);
-                  else void apply();
-                }}
-                loading={applying}
-              >
-                保存归档
-              </Button>
-            </div>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (lowConfidence > 0) setConfirmOpen(true);
+                else void apply();
+              }}
+              loading={applying}
+            >
+              保存归档
+            </Button>
           </div>
         </div>
       ) : null}

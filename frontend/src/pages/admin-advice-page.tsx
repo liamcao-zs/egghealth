@@ -131,8 +131,8 @@ export function AdminAdvicePage() {
           action={<Button onClick={openCreate}>新建文案</Button>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
-          <table className="table-base min-w-[760px]">
+        <div className="overflow-x-auto eh-card eh-card--flush">
+          <table className="eh-report-table min-w-[760px]">
             <thead>
               <tr>
                 <th scope="col">标题</th>

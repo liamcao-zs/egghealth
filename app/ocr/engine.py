@@ -4,6 +4,7 @@ import importlib.util
 import io
 import logging
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from PIL import Image, ImageOps
@@ -27,6 +28,10 @@ class OcrEngine:
         self._lock = threading.Lock()
         self._version = "unavailable"
         self._load_error: str | None = None
+        # PaddleOCR 3.x predictors are not thread-safe: concurrent use or even
+        # reuse from different threads segfaults. FastAPI BackgroundTasks runs
+        # jobs on arbitrary pool threads, so keep load+inference on one thread.
+        self._runner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ocr-engine")
 
     def status(self) -> str:
         if self._engine is not None:
@@ -53,8 +58,16 @@ class OcrEngine:
                     engine = paddleocr.PaddleOCR(
                         lang="ch", use_angle_cls=True, show_log=False
                     )
-                except TypeError:
-                    engine = paddleocr.PaddleOCR(lang="ch")
+                except (TypeError, ValueError):
+                    # PaddleOCR 3.x removed use_angle_cls/show_log and raises
+                    # ValueError("Unknown argument: ..."), not TypeError.
+                    # Its UVDoc unwarping model crashes (RuntimeError: std::exception)
+                    # on flat scanned reports, so skip orientation/unwarping.
+                    engine = paddleocr.PaddleOCR(
+                        lang="ch",
+                        use_doc_orientation_classify=False,
+                        use_doc_unwarping=False,
+                    )
                 self._engine = engine
                 self._version = f"paddleocr-{getattr(paddleocr, '__version__', 'unknown')}"
                 logger.info("PaddleOCR loaded version=%s", self._version)
@@ -81,7 +94,9 @@ class OcrEngine:
         try:
             import numpy as np  # type: ignore
 
-            return np.array(image)
+            # PaddleOCR's numpy path expects BGR (same as OpenCV); the PIL
+            # image is RGB. Passing RGB drops low-contrast header rows.
+            return np.ascontiguousarray(np.array(image)[:, :, ::-1])
         except ImportError:
             return image
 
@@ -152,13 +167,20 @@ class OcrEngine:
         engine = self._load()
         blocks: list[TextBlock] = []
         result = None
-        if hasattr(engine, "ocr"):
+        # PaddleOCR 3.x deprecates .ocr(); prefer .predict() and fall back to
+        # the 2.x call shape. A failed inference must degrade to the manual
+        # entry path, not crash the job runner.
+        if hasattr(engine, "predict"):
+            try:
+                result = engine.predict(image)
+            except Exception as exc:  # pragma: no cover - engine dependent
+                logger.warning("PaddleOCR predict failed: %s", exc)
+                result = None
+        if result is None and hasattr(engine, "ocr"):
             try:
                 result = engine.ocr(image, cls=True)
             except TypeError:
                 result = engine.ocr(image)
-        if result is None and hasattr(engine, "predict"):
-            result = engine.predict(image)
         self._walk_result(result, page, blocks)
         blocks.sort(
             key=lambda block: (
@@ -169,7 +191,10 @@ class OcrEngine:
         return [block for block in blocks if block.text.strip()]
 
     def recognize_image(self, data: bytes, page: int = 1) -> list[TextBlock]:
-        return self._ocr_numpy(self._prepare_image(data), page)
+        def _run() -> list[TextBlock]:
+            return self._ocr_numpy(self._prepare_image(data), page)
+
+        return self._runner.submit(_run).result()
 
     def extract(self, data: bytes, mime: str, page_count: int = 1) -> OcrExtraction:
         warnings: list[str] = []

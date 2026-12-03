@@ -53,18 +53,20 @@ export function ArticlePage() {
           <Tag key={tag}>{tag}</Tag>
         ))}
       </div>
-      <Markdown content={data.contentMd} />
-      {data.relatedIndicators.length > 0 ? (
-        <div className="mt-8 border-t border-line pt-4">
-          <p className="text-sm font-medium text-text">相关指标</p>
-          <p className="mt-1 text-sm text-text-2">
-            {data.relatedIndicators.map((item) => item.name).join("、")}
-          </p>
-        </div>
-      ) : null}
-      <p className="mt-8 border-t border-line pt-4 text-xs leading-5 text-text-3">
-        {data.disclaimer}
-      </p>
+      <div className="eh-card mx-auto max-w-[820px] px-5 py-6 sm:px-10 sm:py-8">
+        <Markdown content={data.contentMd} />
+        {data.relatedIndicators.length > 0 ? (
+          <div className="mt-8 border-t border-dashed border-line pt-4">
+            <p className="text-sm text-text">相关指标</p>
+            <p className="mt-1 text-sm leading-6 text-text-2">
+              {data.relatedIndicators.map((item) => item.name).join("、")}
+            </p>
+          </div>
+        ) : null}
+        <p className="eh-disclaimer mt-8 border-t border-dashed border-line pt-4">
+          {data.disclaimer}
+        </p>
+      </div>
     </article>
   );
 }

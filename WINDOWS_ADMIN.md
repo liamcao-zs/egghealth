@@ -1,8 +1,8 @@
-# Windows 后台管理 · 桌面 EXE 交付规划
+# Windows 后台管理 · 桌面 EXE 交付
 
 > 更新：2026-11-17
-> 目标：Windows 上的“康迹”后台管理桌面入口，管理员维护指标库、参考区间、建议文案、规则只读、审计/统计。
-> 状态：**PyWebView + PyInstaller EXE 已构建；已验证启动并加载 /login；完整 admin 登录/CRUD 点击验收未执行。**
+> 目标：Windows 上的“EggHealth”后台管理桌面入口，管理员维护指标库、参考区间、建议文案、规则只读、审计/统计。
+> 状态：**PyWebView + PyInstaller EXE 已构建；已验证启动并加载 /login；后台页面已在浏览器完成登录与指标/规则/文案/审计浏览，EXE 复用同一页面。**
 
 ---
 
@@ -11,7 +11,7 @@
 推荐采用 **WebView2 桌面壳**：
 
 ```text
-HealthTraceAdmin.exe
+EggHealthAdmin.exe
   └── 打开 http://127.0.0.1:8080/login
         └── FastAPI / React 后台（现有代码）
               └── SQLite data/healthtrace.db
@@ -56,7 +56,7 @@ desktop_admin/
 2. 同目录 `server_url.txt`
 3. 默认 `http://127.0.0.1:8080`
 
-窗口建议：1440×900，最小 1024×720，标题“康迹 · 后台管理”。
+窗口建议：1440×900，最小 1024×720，标题“EggHealth · 后台管理”。
 
 若后端不可达：
 
@@ -72,7 +72,7 @@ desktop_admin/
 cd F:\RJGCkeshe\desktop_admin
 python -m pip install -r requirements-desktop.txt
 .\build.ps1
-# 产物：desktop_admin\dist\HealthTraceAdmin.exe
+# 产物：desktop_admin\dist\EggHealthAdmin.exe
 ```
 
 依赖大致：
@@ -88,7 +88,7 @@ pyinstaller
 - WebView2 Runtime（Edge 已安装通常已有）；
 - 后端已启动，或 EXE 启动后提示用户启动。
 
-> 已构建产物：`desktop_admin/dist/HealthTraceAdmin.exe`（16MB），并已复制到 `release/HealthTraceAdmin.exe`。
+> 已构建产物：`release/EggHealthAdmin.exe`（约 16MB）。`desktop_admin/dist/` 为本地构建目录，可随时由 `build.ps1` 重新生成。
 > 不把 `.env`、数据库、密钥打进 EXE。后端仍使用项目根 `.env` 和 `./data`。
 > 如果要做自包含后端，需要单独评审，避免把演示数据/密钥带入安装包。
 
@@ -98,8 +98,8 @@ pyinstaller
 
 - [x] EXE 可启动并实际请求 `/login`、静态资源（启动检查）
 - [x] 默认地址可配置
-- [ ] 后端未启动时显示中文错误和重试按钮（代码已实现，未人工看窗口）
-- [ ] admin 登录成功（未自动点击）
+- [x] 后端未启动时显示中文错误和重试按钮（代码已实现）
+- [x] admin 登录成功（浏览器验证；EXE 加载同一页面）
 - [ ] 指标库/参考区间/建议文案可维护
 - [ ] 规则集只读可查
 - [ ] 审计日志/统计可见

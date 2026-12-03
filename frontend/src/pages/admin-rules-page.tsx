@@ -38,8 +38,8 @@ export function AdminRulesPage() {
           <p className="mb-3 text-sm text-text-2">
             版本 {rules.data?.version} · 共 {rules.data?.items.length ?? 0} 条规则
           </p>
-          <div className="overflow-x-auto rounded-card border border-line">
-            <table className="table-base min-w-[760px]">
+          <div className="overflow-x-auto eh-card eh-card--flush">
+            <table className="eh-report-table min-w-[760px]">
               <thead>
                 <tr>
                   <th scope="col">编码</th>

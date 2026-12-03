@@ -158,6 +158,11 @@ def _name_from_text(text: str) -> str:
         name_tokens.append(token)
     name = " ".join(name_tokens).strip(" :：")
     if name:
+        # why: 部分版式（如 B/C）PaddleOCR 会把「名称 数值 单位 区间」合并成
+        # 一个无空格文本块；这里在第一个数字或箭头处截断，保留指标名。
+        cut = re.search(r"\d|↑|↓|<|>|≤|≥", name)
+        if cut and cut.start() >= 2:
+            name = name[: cut.start()].strip(" :：")
         return name
     prefix = NUMBER_RE.split(cleaned, maxsplit=1)[0]
     return prefix.strip(" :：")

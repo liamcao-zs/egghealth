@@ -15,7 +15,7 @@ from app.seed_data import INDICATORS
 
 def main() -> None:
     lines = [
-        "# HealthTrace Lite · 医学复核清单",
+        "# EggHealth Lite · 医学复核清单",
         "",
         "> **状态：待医学复核。** 本文件由代码中的示例规则与示例参考区间自动导出，",
         "> 不是临床指南原文，也没有医学背景人员签字。不得把本文件当作诊断依据。",

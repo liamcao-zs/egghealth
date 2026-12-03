@@ -47,16 +47,16 @@ async def lifespan(app: FastAPI):
     with SessionLocal() as db:
         seed_all(db)
         OcrService.cleanup_stale_jobs(db)
-    logger.info("HealthTrace started env=%s", settings.app_env)
+    logger.info("EggHealth started env=%s", settings.app_env)
     yield
-    logger.info("HealthTrace stopped")
+    logger.info("EggHealth stopped")
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     is_dev = settings.app_env == "dev"
     app = FastAPI(
-        title="康迹 HealthTrace Lite",
+        title="EggHealth Lite",
         version="1.0.0",
         lifespan=lifespan,
         docs_url="/docs" if is_dev else None,
@@ -136,7 +136,7 @@ def create_app() -> FastAPI:
         @app.get("/", include_in_schema=False)
         async def root():
             return {
-                "name": "HealthTrace Lite",
+                "name": "EggHealth Lite",
                 "status": "ok",
                 "message": "前端尚未构建；开发时请访问 Vite 或先执行 npm run build。",
                 "time": utc_now_iso(),

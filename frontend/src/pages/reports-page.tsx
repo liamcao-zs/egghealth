@@ -1,14 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { MemberAvatar, RiskBadge } from "../components/domain/common";
+import { RiskBadge } from "../components/domain/common";
 import {
   Button,
   ConfirmDialog,
   EmptyState,
   ErrorState,
   InlineError,
-  Input,
   PageHeader,
   Select,
   Skeleton,
@@ -82,6 +81,7 @@ export function ReportsPage() {
     try {
       await reportApi.remove(deleting, true);
       await queryClient.invalidateQueries({ queryKey: ["reports", memberId] });
+      await queryClient.invalidateQueries({ queryKey: ["memberSummary", memberId] });
       setDeleting(null);
     } catch (apiError) {
       setError(
@@ -92,15 +92,14 @@ export function ReportsPage() {
     }
   };
 
+  const items = reports.data?.items ?? [];
+  const filtered = Boolean(status || source || reportType || dateFrom || dateTo);
+
   return (
     <>
       <PageHeader
-        title="报告"
-        description={
-          member
-            ? `${member.name} · 共 ${reports.data?.total ?? member.reportCount} 份报告`
-            : "按日期倒序查看体检报告。"
-        }
+        title="检查报告"
+        description={member ? `${member.name}的体检记录，按日期倒序` : undefined}
         actions={
           member ? (
             <>
@@ -118,140 +117,151 @@ export function ReportsPage() {
         }
       />
 
-      {member ? (
-        <div className="mb-4 flex flex-wrap items-end gap-3">
-          <div className="flex items-center gap-2">
-            <MemberAvatar name={member.name} size={28} />
-            <span className="text-sm text-text-2">{member.name}</span>
-          </div>
-          <label className="text-xs text-text-3">
-            来源
-            <Select
-              className="ml-2 inline-flex w-auto"
-              value={source}
-              onChange={(event) => setFilter("source", event.target.value)}
-              aria-label="筛选来源"
+      <div className="eh-toolbar">
+        <div className="eh-chips" role="group" aria-label="按状态筛选">
+          {[
+            { value: "", label: "全部" },
+            { value: "CONFIRMED", label: "已确认" },
+            { value: "DRAFT", label: "草稿" },
+          ].map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className={`eh-chip ${status === item.value ? "is-active" : ""}`}
+              aria-pressed={status === item.value}
+              onClick={() => setFilter("status", item.value)}
             >
-              <option value="">全部</option>
-              <option value="MANUAL">手工</option>
-              <option value="OCR">OCR</option>
-            </Select>
-          </label>
-          <label className="text-xs text-text-3">
-            状态
-            <Select
-              className="ml-2 inline-flex w-auto"
-              value={status}
-              onChange={(event) => setFilter("status", event.target.value)}
-              aria-label="筛选状态"
-            >
-              <option value="">全部</option>
-              <option value="DRAFT">草稿</option>
-              <option value="CONFIRMED">已确认</option>
-            </Select>
-          </label>
-          <label className="text-xs text-text-3">
-            类型
-            <Select
-              className="ml-2 inline-flex w-auto"
-              value={reportType}
-              onChange={(event) => setFilter("type", event.target.value)}
-              aria-label="筛选报告类型"
-            >
-              <option value="">全部</option>
-              {Object.entries(reportTypeLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label className="text-xs text-text-3">
-            从
-            <Input
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <label className="text-xs text-text-2">
+          <span className="sr-only">来源</span>
+          <Select
+            className="w-auto"
+            value={source}
+            onChange={(event) => setFilter("source", event.target.value)}
+            aria-label="筛选来源"
+          >
+            <option value="">全部来源</option>
+            <option value="MANUAL">手工</option>
+            <option value="OCR">OCR</option>
+          </Select>
+        </label>
+        <label className="text-xs text-text-2">
+          <span className="sr-only">类型</span>
+          <Select
+            className="w-auto"
+            value={reportType}
+            onChange={(event) => setFilter("type", event.target.value)}
+            aria-label="筛选报告类型"
+          >
+            <option value="">全部类型</option>
+            {Object.entries(reportTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <div className="eh-toolbar-end">
+          <label className="text-xs text-text-2">
+            <span className="sr-only">开始日期</span>
+            <input
               type="date"
-              className="ml-2 inline-flex w-auto"
+              className="input-base w-auto"
               value={dateFrom}
               max={dateTo || undefined}
               onChange={(event) => setFilter("from", event.target.value)}
               aria-label="开始日期"
             />
           </label>
-          <label className="text-xs text-text-3">
-            到
-            <Input
+          <span className="text-xs text-text-3">至</span>
+          <label className="text-xs text-text-2">
+            <span className="sr-only">结束日期</span>
+            <input
               type="date"
-              className="ml-2 inline-flex w-auto"
+              className="input-base w-auto"
               value={dateTo}
               min={dateFrom || undefined}
               onChange={(event) => setFilter("to", event.target.value)}
               aria-label="结束日期"
             />
           </label>
+          {filtered ? (
+            <Button variant="text" onClick={() => setSearch(new URLSearchParams(), { replace: true })}>
+              清除筛选
+            </Button>
+          ) : null}
         </div>
-      ) : null}
+      </div>
 
       {error ? <InlineError message={error} /> : null}
 
       {reports.isLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-12 rounded-card" />
-          <Skeleton className="h-12 rounded-card" />
-          <Skeleton className="h-12 rounded-card" />
+          <Skeleton className="h-14 rounded-card" />
+          <Skeleton className="h-14 rounded-card" />
+          <Skeleton className="h-14 rounded-card" />
         </div>
       ) : reports.isError ? (
         <ErrorState
           message="报告列表加载失败，请检查网络后重试。"
           action={<Button onClick={() => void reports.refetch()}>重试</Button>}
         />
-      ) : reports.data && reports.data.items.length > 0 ? (
-        <>
-          <div className="overflow-hidden rounded-card border border-line">
-            <table className="table-base">
+      ) : items.length > 0 ? (
+        <section className="eh-card eh-card--flush">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <p className="text-sm text-text-2">
+              共 <span className="data-font text-text">{reports.data?.total ?? items.length}</span>{" "}
+              份报告
+            </p>
+            <p className="text-xs text-text-2">
+              {filtered ? "已应用筛选" : "全部记录"}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto eh-reports-table">
+            <table className="eh-report-table">
               <thead>
                 <tr>
-                  <th scope="col">体检日期</th>
-                  <th scope="col" className="hidden sm:table-cell">
-                    机构
-                  </th>
-                  <th scope="col" className="text-right">
-                    指标
-                  </th>
-                  <th scope="col" className="text-right">
-                    异常
-                  </th>
-                  <th scope="col" className="hidden md:table-cell">
-                    来源
-                  </th>
+                  <th scope="col">体检日期 / 机构</th>
+                  <th scope="col" className="text-right">指标</th>
+                  <th scope="col" className="text-right">异常</th>
+                  <th scope="col">来源</th>
                   <th scope="col">状态</th>
                   <th scope="col">风险</th>
-                  <th scope="col" className="text-right">
-                    操作
-                  </th>
+                  <th scope="col" className="text-right">操作</th>
                 </tr>
               </thead>
               <tbody>
-                {reports.data.items.map((report) => (
+                {items.map((report) => (
                   <tr key={report.id}>
-                    <td>
+                    <td className="report-name">
                       <button
                         type="button"
-                        className="text-sm font-medium text-text hover:underline hover:underline-offset-2"
+                        className="name text-left"
                         onClick={() => navigate(`/reports/${report.id}`)}
                       >
                         {report.examDate}
                       </button>
+                      <span className="meta">{report.institution ?? "未填写机构"}</span>
                     </td>
-                    <td className="hidden max-w-[220px] truncate text-text-2 sm:table-cell">
-                      {report.institution ?? "—"}
+                    <td className="text-right data-font">{report.metricCount}</td>
+                    <td className="text-right">
+                      <span
+                        className={`data-font ${report.abnormalCount > 0 ? "count-anomaly" : "count-anomaly is-zero"}`}
+                      >
+                        {report.abnormalCount}
+                      </span>
                     </td>
-                    <td className="text-right text-text-2">{report.metricCount}</td>
-                    <td className="text-right text-text-2">{report.abnormalCount}</td>
-                    <td className="hidden md:table-cell">
+                    <td>
                       <Tag>{sourceLabels[report.source] ?? report.source}</Tag>
                     </td>
                     <td>
-                      <Tag>{reportStatusLabels[report.status] ?? report.status}</Tag>
+                      <Tag tone={report.status === "CONFIRMED" ? "accent" : "neutral"}>
+                        {reportStatusLabels[report.status] ?? report.status}
+                      </Tag>
                     </td>
                     <td>
                       {report.overallLevel ? (
@@ -261,16 +271,21 @@ export function ReportsPage() {
                       )}
                     </td>
                     <td>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="text"
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          className="link"
                           onClick={() => navigate(`/reports/${report.id}`)}
                         >
                           查看
-                        </Button>
-                        <Button variant="text" onClick={() => setDeleting(report.id)}>
+                        </button>
+                        <button
+                          type="button"
+                          className="link text-risk-doctor"
+                          onClick={() => setDeleting(report.id)}
+                        >
                           删除
-                        </Button>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -278,8 +293,46 @@ export function ReportsPage() {
               </tbody>
             </table>
           </div>
-          {reports.data.totalPages > 1 ? (
-            <div className="mt-4 flex items-center justify-end gap-2 text-sm text-text-2">
+
+          <div className="eh-report-cards">
+            {items.map((report) => (
+              <article key={report.id} className="eh-report-card">
+                <div className="top">
+                  <span className="date">{report.examDate}</span>
+                  {report.overallLevel ? (
+                    <RiskBadge level={report.overallLevel} />
+                  ) : (
+                    <Tag>未评估</Tag>
+                  )}
+                  <Tag tone={report.status === "CONFIRMED" ? "accent" : "neutral"}>
+                    {reportStatusLabels[report.status] ?? report.status}
+                  </Tag>
+                </div>
+                <p className="meta">{report.institution ?? "未填写机构"}</p>
+                <div className="foot">
+                  <span className="meta">
+                    {report.metricCount} 项指标 · 异常{" "}
+                    <span className={report.abnormalCount > 0 ? "text-risk-doctor" : ""}>
+                      {report.abnormalCount}
+                    </span>
+                  </span>
+                  <Button
+                    variant="text"
+                    className="ml-auto"
+                    onClick={() => navigate(`/reports/${report.id}`)}
+                  >
+                    查看 ›
+                  </Button>
+                  <Button variant="text" onClick={() => setDeleting(report.id)}>
+                    删除
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {reports.data && reports.data.totalPages > 1 ? (
+            <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3 text-sm text-text-2">
               <Button
                 disabled={page <= 0}
                 onClick={() => {
@@ -290,7 +343,7 @@ export function ReportsPage() {
               >
                 上一页
               </Button>
-              <span>
+              <span className="data-font">
                 {page + 1} / {reports.data.totalPages}
               </span>
               <Button
@@ -305,11 +358,15 @@ export function ReportsPage() {
               </Button>
             </div>
           ) : null}
-        </>
+        </section>
       ) : (
         <EmptyState
-          title="还没有体检报告"
-          description="上传第一份，或手动录入。OCR 不可用时可先手工录入。"
+          title={filtered ? "没有符合条件的报告" : "还没有体检报告"}
+          description={
+            filtered
+              ? "换一组筛选条件，或清除筛选查看全部记录。"
+              : "上传第一份，或手动录入。OCR 不可用时可先手工录入。"
+          }
           action={
             member ? (
               <>
@@ -336,7 +393,7 @@ export function ReportsPage() {
         description="报告指标、原文件与关联评估会一并删除，且不可撤销。"
         loading={deleteLoading}
       />
-      <p className="mt-6 text-xs text-text-3">
+      <p className="eh-disclaimer">
         指标分组：{Object.values(categoryLabels).join(" / ")}。
       </p>
     </>

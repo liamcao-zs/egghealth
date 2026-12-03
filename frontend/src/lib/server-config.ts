@@ -32,7 +32,14 @@ export function getApiBase(): string {
   }
   const fromEnv = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
   if (fromEnv.trim()) return normalizeServerUrl(fromEnv);
-  if (isNativeApp()) return DEFAULT_NATIVE;
+  if (isNativeApp()) {
+    // why: 安卓 live-reload 时页面由 Vite 提供（http://<PC-IP>:5173），
+    // 用同源 /api/v1 走 Vite 的 /api 代理，避免 WebView 跨域被后端 CORS 拦截。
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const isLocalShell = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+    if (origin && !isLocalShell) return "/api/v1";
+    return DEFAULT_NATIVE;
+  }
   return "/api/v1";
 }
 

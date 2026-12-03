@@ -1,6 +1,6 @@
-# HealthTrace Lite · 项目宪法
+# EggHealth Lite · 项目宪法
 
-个人体检报告追踪与健康风险预警系统；**Android 用户端 + Windows 后台管理**；单 Docker 容器；2 人选修课。
+个人体检报告追踪与健康风险预警系统；**Android 用户端 + Windows 后台管理**；单 Docker 容器；3 人选修课（曹立硕、胡祺、傅万涛）。
 家庭成员 → 报告/OCR → 趋势 → 规则引擎三级风险（关注/复查/就医）→ 科普/计划；
 管理员在 Windows 维护指标库、参考区间、建议文案；规则只读 + 判定依据。
 **平台变更（2026-11-17）**：老师确认安卓用户端为硬性要求。采用 Capacitor 包现有 React，不重写后端；
@@ -41,7 +41,7 @@ cd android && .\gradlew.bat assembleDebug
 - 前端 strict TS/禁止 any/Tailwind token/六态/空错加载/无障碍。
 - Android 用户端通过 `frontend/src/lib/server-config.ts` 配置 Windows 后端地址；模拟器 `10.0.2.2`，真机局域网 IP。
 - 后端 CORS 明确允许 Capacitor 的 `http://localhost`，不要用 `*`。
-- 前端动效由其他 Agent 按 `prompts/frontend-motion.md` 完成；不要用动效改业务/API。
+- 前端视觉以 `frontend/paper-prototype/` 为设计基准；动效克制、可关闭，不用动效改业务/API。
 - 注释写 why；`# shortcut: <限制>, <何时升级>`。
 
 ## 领域红线

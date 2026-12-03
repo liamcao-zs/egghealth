@@ -29,19 +29,16 @@ export function Button({
 }) {
   const variantClass =
     variant === "primary"
-      ? "border-accent bg-accent text-white hover:bg-[#0d5a4f] active:bg-[#0a4d43]"
+      ? "eh-btn is-primary"
       : variant === "text"
-        ? "border-transparent bg-transparent px-2 text-text-2 hover:text-text"
-        : "border-line bg-bg text-text hover:border-line-strong hover:bg-bg-subtle";
+        ? "eh-btn is-text"
+        : "eh-btn";
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded border px-3 text-sm transition-colors duration-150 disabled:border-line disabled:bg-bg-subtle disabled:text-text-3",
-        variantClass,
-        className,
-      )}
+      aria-busy={loading || undefined}
+      className={cn(variantClass, className)}
       {...props}
     >
       {loading ? "处理中…" : children}
@@ -104,7 +101,7 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-text-2">
+      <label htmlFor={htmlFor} className="block text-xs text-text-2">
         {label}
       </label>
       {children}
@@ -129,12 +126,12 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-xl font-medium text-text">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-text-2">{description}</p> : null}
+    <div className="eh-page-head">
+      <div className="eh-head-copy">
+        <h1>{title}</h1>
+        {description ? <p className="sub">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="eh-head-actions">{actions}</div> : null}
     </div>
   );
 }
@@ -149,10 +146,12 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex min-h-48 flex-col items-center justify-center rounded-card border border-line px-6 py-10 text-center">
-      <p className="text-base font-medium text-text">{title}</p>
-      <p className="mt-1 max-w-md text-sm text-text-2">{description}</p>
-      {action ? <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div> : null}
+    <div className="eh-card">
+      <div className="eh-empty">
+        <p className="t">{title}</p>
+        <p className="s">{description}</p>
+        {action ? <div className="mt-3 flex flex-wrap justify-center gap-2">{action}</div> : null}
+      </div>
     </div>
   );
 }
@@ -165,10 +164,12 @@ export function ErrorState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-card border border-line px-5 py-6" role="alert">
-      <p className="text-base font-medium text-text">没有加载成功</p>
-      <p className="mt-1 text-sm text-text-2">{message}</p>
-      {action ? <div className="mt-3">{action}</div> : null}
+    <div className="eh-card" role="alert">
+      <div className="eh-empty">
+        <p className="t">没有加载成功</p>
+        <p className="s">{message}</p>
+        {action ? <div className="mt-3">{action}</div> : null}
+      </div>
     </div>
   );
 }
@@ -186,10 +187,7 @@ export function Tag({
 }) {
   return (
     <span
-      className={cn(
-        "inline-flex rounded-tag px-2 py-0.5 text-2xs",
-        tone === "accent" ? "bg-accent-weak text-accent" : "bg-bg-subtle text-text-2",
-      )}
+      className={cn("eh-chip", tone === "accent" && "is-active")}
     >
       {children}
     </span>
@@ -252,7 +250,7 @@ export function Dialog({
   if (!open) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/20 p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/25 p-0 sm:items-center sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -262,7 +260,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-card border border-line bg-bg shadow-float sm:rounded-card"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-card border border-line bg-bg shadow-lift sm:rounded-card"
         style={{ maxWidth: width }}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -315,7 +313,7 @@ export function Drawer({
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/20">
+    <div className="fixed inset-0 z-50 flex justify-end bg-ink/25">
       <button
         type="button"
         aria-label="关闭"
@@ -327,7 +325,7 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative h-full w-full max-w-[480px] overflow-y-auto border-l border-line bg-bg shadow-float"
+        className="relative h-full w-full max-w-[480px] overflow-y-auto border-l border-line bg-bg shadow-lift"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-bg px-5 py-4">
           <h2 id={titleId} className="text-base font-medium text-text">

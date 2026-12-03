@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { MemberAvatar, RiskBadge } from "../components/domain/common";
 import { FamilyCompare } from "../components/domain/family-compare";
@@ -80,6 +81,7 @@ const emptyForm: MemberForm = {
 export function MembersPage() {
   const { members, loading, error, refetch, currentMemberId, setCurrentMemberId } = useMember();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [editing, setEditing] = useState<Member | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState<Member | null>(null);
@@ -147,83 +149,111 @@ export function MembersPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-card border border-line">
-          <table className="table-base">
-            <thead>
-              <tr>
-                <th scope="col">成员</th>
-                <th scope="col" className="hidden sm:table-cell">
-                  性别 / 年龄
-                </th>
-                <th scope="col" className="hidden md:table-cell">
-                  报告
-                </th>
-                <th scope="col">最近风险</th>
-                <th scope="col" className="text-right">
-                  操作
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((member) => (
-                <tr
-                  key={member.id}
-                  className={member.id === currentMemberId ? "bg-bg-subtle" : undefined}
-                >
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => setCurrentMemberId(member.id)}
-                      className="flex items-center gap-3 text-left"
-                    >
-                      <MemberAvatar name={member.name} />
-                      <span>
-                        <span className="block text-sm font-medium text-text">{member.name}</span>
-                        <span className="block text-xs text-text-3">
-                          {relationLabels[member.relation] ?? member.relation}
-                          {member.id === currentMemberId ? " · 当前" : ""}
-                        </span>
-                      </span>
-                    </button>
-                  </td>
-                  <td className="hidden text-text-2 sm:table-cell">
-                    {sexLabels[member.sex] ?? member.sex} · {ageLabel(member.age)}
-                  </td>
-                  <td className="hidden text-text-2 md:table-cell">
-                    {member.reportCount} 份
-                    {member.lastExamDate ? (
-                      <span className="ml-2 text-xs text-text-3">{member.lastExamDate}</span>
-                    ) : null}
-                  </td>
-                  <td>
-                    {member.latestLevel ? (
-                      <RiskBadge level={member.latestLevel} />
-                    ) : (
-                      <Tag>未评估</Tag>
-                    )}
-                  </td>
-                  <td>
-                    <div className="flex justify-end gap-1">
-                      <Button variant="text" onClick={() => openEdit(member)}>
-                        编辑
-                      </Button>
-                      <Button
-                        variant="text"
-                        onClick={() => {
-                          setDeleteError(null);
-                          setDeleting(member);
-                        }}
-                      >
-                        删除
-                      </Button>
+        <div className="eh-member-grid">
+          {members.map((member) => {
+            const isCurrent = member.id === currentMemberId;
+            return (
+              <article
+                key={member.id}
+                className={`eh-member-card ${isCurrent ? "is-current" : ""}`}
+              >
+                <div className="top">
+                  <MemberAvatar name={member.name} size={46} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <h2 className="name">{member.name}</h2>
+                      {isCurrent ? <Tag tone="accent">当前</Tag> : null}
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    <p className="rel">
+                      {relationLabels[member.relation] ?? member.relation} ·{" "}
+                      {sexLabels[member.sex] ?? member.sex} · {ageLabel(member.age)}
+                      {member.bmi !== null ? ` · BMI ${member.bmi}` : ""}
+                    </p>
+                  </div>
+                  {member.latestLevel ? (
+                    <RiskBadge level={member.latestLevel} />
+                  ) : (
+                    <Tag>未评估</Tag>
+                  )}
+                </div>
+
+                <div className="stats">
+                  <span>
+                    <b>{member.reportCount}</b> 份报告
+                  </span>
+                  <span>
+                    <b>{member.lastExamDate ? member.lastExamDate.slice(2) : "—"}</b>{" "}
+                    最近体检
+                  </span>
+                </div>
+
+                <div className="foot">
+                  {isCurrent ? (
+                    <Button
+                      variant="primary"
+                      onClick={() => navigate(`/members/${member.id}/reports`)}
+                    >
+                      打开报告
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        setCurrentMemberId(member.id);
+                        navigate(`/members/${member.id}/reports`);
+                      }}
+                    >
+                      切换到 {member.name}
+                    </Button>
+                  )}
+                  <Button variant="text" onClick={() => openEdit(member)}>
+                    编辑
+                  </Button>
+                  <Button
+                    variant="text"
+                    onClick={() => {
+                      setDeleteError(null);
+                      setDeleting(member);
+                    }}
+                  >
+                    删除
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
+
+          <button type="button" className="eh-member-add" onClick={openCreate}>
+            <Icon name="plus" size={22} />
+            <span className="font-hand text-lg">添加成员</span>
+            <span className="text-xs">父母、配偶或子女，成员数量不限</span>
+          </button>
         </div>
       )}
+
+      <section className="eh-card">
+        <div className="eh-card-head">
+          <h2>档案与隐私</h2>
+        </div>
+        <div className="eh-info-list">
+          <div className="row">
+            <span className="k">本地存储</span>
+            <span className="v">报告照片与识别结果加密保存在本机 SQLite。</span>
+          </div>
+          <div className="row">
+            <span className="k">成员隔离</span>
+            <span className="v">报告、趋势、风险与计划按成员隔离，切换不影响他人记录。</span>
+          </div>
+          <div className="row">
+            <span className="k">管理员</span>
+            <span className="v">默认不能查看成员健康数据，仅维护指标、规则与文案。</span>
+          </div>
+          <div className="row">
+            <span className="k">删除</span>
+            <span className="v">成员需二次确认，关联报告与评估一并删除且不可撤销。</span>
+          </div>
+        </div>
+      </section>
 
       {members.length >= 2 ? <FamilyCompare members={members} /> : null}
 

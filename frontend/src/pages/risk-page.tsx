@@ -14,21 +14,17 @@ import {
 import { useMember } from "../app/member-context";
 import { ApiError, assessmentApi } from "../lib/api";
 import type { Assessment, AssessmentTrace, Finding } from "../lib/types";
-import { riskLabels } from "../lib/utils";
 
 const GROUPS = [
-  { key: "SEE_DOCTOR", title: "就医" },
-  { key: "REVISIT", title: "复查" },
-  { key: "ATTENTION", title: "关注" },
-  { key: "UNKNOWN", title: "待确认" },
+  { key: "SEE_DOCTOR", title: "建议就医", cls: "is-doctor" },
+  { key: "REVISIT", title: "建议复查", cls: "is-revisit" },
+  { key: "ATTENTION", title: "持续关注", cls: "" },
+  { key: "UNKNOWN", title: "待确认", cls: "" },
 ];
 
-const borderTone: Record<string, string> = {
-  SEE_DOCTOR: "border-l-risk-doctor",
-  REVISIT: "border-l-risk-revisit",
-  ATTENTION: "border-l-risk-attention",
-  UNKNOWN: "border-l-line-strong",
-};
+function stripAdvice(text: string): string {
+  return text.replace(/^建议[：:]\s*/, "");
+}
 
 export function RiskPage() {
   const { memberId } = useParams();
@@ -70,24 +66,25 @@ export function RiskPage() {
   return (
     <>
       <PageHeader
-        title="风险分级"
+        title="风险提示"
         description={
-          member
-            ? `${member.name} · 规则引擎根据已确认报告给出关注/复查/就医提示。`
-            : "规则引擎的风险提示。"
+          member ? `${member.name} · 最近一次已确认报告的规则判定` : undefined
         }
         actions={
           member ? (
-            <Button onClick={() => navigate(`/members/${member.id}/reports`)}>
-              查看报告
-            </Button>
+            <>
+              <Button onClick={() => setTraceOpen(true)}>判定依据</Button>
+              <Button onClick={() => navigate(`/members/${member.id}/reports`)}>
+                查看报告
+              </Button>
+            </>
           ) : null
         }
       />
 
       {assessment.isLoading ? (
         <div className="space-y-3">
-          <Skeleton className="h-40 rounded-card" />
+          <Skeleton className="h-24 rounded-card" />
           <Skeleton className="h-64 rounded-card" />
         </div>
       ) : notFound ? (
@@ -112,19 +109,12 @@ export function RiskPage() {
         />
       ) : (
         <>
-          <AssessmentSummary
-            assessment={assessment.data}
-            onTrace={() => setTraceOpen(true)}
-            onReport={() => navigate(`/reports/${assessment.data!.reportId}`)}
-          />
+          <AssessmentSummary assessment={assessment.data} />
           <FindingGroups
             findings={assessment.data.findings}
-            reportId={assessment.data.reportId}
-            onReport={() => navigate(`/reports/${assessment.data!.reportId}`)}
+            onTrace={() => setTraceOpen(true)}
           />
-          <p className="mt-6 text-xs leading-5 text-text-3">
-            {assessment.data.disclaimer}
-          </p>
+          <p className="eh-disclaimer">{assessment.data.disclaimer}</p>
         </>
       )}
 
@@ -133,7 +123,9 @@ export function RiskPage() {
         onClose={() => setTraceOpen(false)}
         title="判定依据"
       >
-        {trace.isLoading ? (
+        {!assessment.data ? (
+          <p className="text-sm text-text-2">还没有可查看的评估。</p>
+        ) : trace.isLoading ? (
           <Skeleton className="h-64 rounded" />
         ) : trace.isError || !trace.data ? (
           <ErrorState
@@ -148,55 +140,47 @@ export function RiskPage() {
   );
 }
 
-function AssessmentSummary({
-  assessment,
-  onTrace,
-  onReport,
-}: {
-  assessment: Assessment;
-  onTrace: () => void;
-  onReport: () => void;
-}) {
+function AssessmentSummary({ assessment }: { assessment: Assessment }) {
   const summary = assessment.summary;
   return (
-    <section className="rounded-card border border-line p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <RiskBadge level={assessment.overallLevel} />
-            {assessment.critical ? <Tag>危急值</Tag> : null}
-            {assessment.needsReview ? <Tag>建议人工复核</Tag> : null}
-          </div>
-          <p className="mt-2 text-lg font-medium text-text">
-            {assessment.overallLevel === "NORMAL"
-              ? "本次可评估项未见需就医提示"
-              : `总体提示：${riskLabels[assessment.overallLevel] ?? assessment.overallLevel}`}
-          </p>
-          <p className="mt-1 text-sm text-text-2">
-            本次 {summary.totalFindings} 项提示：{summary.seeDoctor} 项就医、{" "}
-            {summary.revisit} 项复查、{summary.attention} 项关注
-            {summary.unknown > 0 ? `、${summary.unknown} 项待确认` : ""}。
-          </p>
-          <p className="mt-2 text-xs text-text-3">
-            规则集 {assessment.ruleSetVersion} ｜ 置信度{" "}
-            {Math.round(assessment.confidence * 100)}% ｜ 数据完整性{" "}
-            {Math.round(assessment.dataCompleteness * 100)}%
-          </p>
+    <section className="eh-stack-md">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="eh-verdict">
+          <span className="item is-doctor">
+            <strong>{summary.seeDoctor}</strong>
+            <span>建议就医</span>
+          </span>
+          <span className="sep" aria-hidden="true">·</span>
+          <span className="item">
+            <strong>{summary.revisit}</strong>
+            <span>建议复查</span>
+          </span>
+          <span className="sep" aria-hidden="true">·</span>
+          <span className="item">
+            <strong>{summary.attention}</strong>
+            <span>持续关注</span>
+          </span>
+          <span className="sep" aria-hidden="true">·</span>
+          <span className="item">
+            <strong>{summary.unknown}</strong>
+            <span>待确认</span>
+          </span>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={onTrace}>查看判定依据</Button>
-          <Button onClick={onReport}>查看原始报告</Button>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Tag>置信度 {Math.round(assessment.confidence * 100)}%</Tag>
+          {assessment.needsReview ? <Tag>待复核</Tag> : null}
         </div>
       </div>
+
       {assessment.critical ? (
-        <div className="mt-4 rounded border border-risk-doctor bg-risk-doctor-bg px-4 py-3 text-sm text-risk-doctor">
-          本次命中危急值规则，请尽快就医或前往急诊；不要因识别置信度较低而延迟就医。
-        </div>
+        <p className="eh-risk-note is-critical">
+          本次命中危急值规则，请尽快就医或前往急诊。识别置信度较低时不降低级别。
+        </p>
       ) : null}
       {assessment.needsReview ? (
-        <div className="mt-4 rounded border border-line bg-bg-subtle px-4 py-3 text-sm text-text-2">
-          本次数据完整性或识别质量不足，结论已标记为待复核。数据质量提示不会把“就医”降为“关注”，也不会把“无法判断”说成“正常”。
-        </div>
+        <p className="eh-risk-note">
+          数据完整性或识别质量不足，结论已标记为待复核；不会把「就医」降为「关注」。
+        </p>
       ) : null}
     </section>
   );
@@ -204,44 +188,40 @@ function AssessmentSummary({
 
 function FindingGroups({
   findings,
-  reportId,
-  onReport,
+  onTrace,
 }: {
   findings: Finding[];
-  reportId: string;
-  onReport: () => void;
+  onTrace: () => void;
 }) {
   if (findings.length === 0) {
     return (
-      <div className="mt-5 rounded-card border border-line px-5 py-8 text-center">
-        <p className="text-base font-medium text-text">未触发规则</p>
-        <p className="mt-1 text-sm text-text-2">
-          本次可评估项未见提示。仍建议按体检机构建议定期复查。
-        </p>
+      <div className="eh-card">
+        <div className="eh-empty">
+          <p className="t">这次没有需要提示的指标</p>
+          <p className="s">本次可评估项未见提示。仍建议按体检机构建议定期复查。</p>
+        </div>
       </div>
     );
   }
   return (
-    <div className="mt-6 space-y-6">
+    <div className="eh-risk-sheet">
       {GROUPS.map((group) => {
         const items = findings.filter((item) => item.level === group.key);
         if (items.length === 0) return null;
         return (
-          <section key={group.key} aria-labelledby={`risk-${group.key}`}>
-            <h2
-              id={`risk-${group.key}`}
-              className="mb-2 text-sm font-medium text-text-2"
-            >
-              {group.title} · {items.length} 项
-            </h2>
-            <div className="divide-y divide-line rounded-card border border-line">
+          <section
+            key={group.key}
+            className={`eh-risk-group ${group.cls}`}
+            aria-label={group.title}
+          >
+            <div className="eh-risk-group-head">
+              <RiskBadge level={group.key} />
+              <span className="rule-line" aria-hidden="true" />
+              <span className="count">{items.length} 项</span>
+            </div>
+            <div className="eh-risk-group-body">
               {items.map((finding) => (
-                <FindingRow
-                  key={finding.id}
-                  finding={finding}
-                  reportId={reportId}
-                  onReport={onReport}
-                />
+                <FindingRow key={finding.id} finding={finding} onTrace={onTrace} />
               ))}
             </div>
           </section>
@@ -253,41 +233,42 @@ function FindingGroups({
 
 function FindingRow({
   finding,
-  reportId,
-  onReport,
+  onTrace,
 }: {
   finding: Finding;
-  reportId: string;
-  onReport: () => void;
+  onTrace: () => void;
 }) {
+  const tone =
+    {
+      SEE_DOCTOR: "var(--risk-doctor)",
+      REVISIT: "var(--risk-revisit)",
+      ATTENTION: "var(--risk-attention)",
+      UNKNOWN: "var(--line-strong)",
+    }[finding.level] ?? "var(--line-strong)";
   return (
-    <article className={`border-l-2 px-4 py-4 ${borderTone[finding.level] ?? "border-l-line"}`}>
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-base font-medium text-text">
+    <article className="eh-risk-item" style={{ borderLeftColor: tone }}>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="font-hand text-[17px] leading-tight text-text">
           {finding.indicatorName ?? "本次报告"}
         </span>
-        {finding.value !== null ? (
-          <span className="text-sm text-text-2">
-            {finding.value} {finding.unit ?? ""}
-          </span>
-        ) : null}
         <RiskBadge level={finding.level} />
         {finding.critical ? <Tag>危急</Tag> : null}
       </div>
-      <p className="mt-2 text-sm leading-6 text-text-2">{finding.explanation}</p>
-      <p className="mt-1 text-sm leading-6 text-text">建议：{finding.action}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-3">
-        <span>规则 {finding.ruleCode}</span>
-        {finding.source ? <span>来源：{finding.source}</span> : null}
-        <button
-          type="button"
-          onClick={onReport}
-          className="text-text-2 underline underline-offset-2 hover:text-text"
-        >
-          查看原始报告
-        </button>
-        <span className="sr-only">报告 {reportId}</span>
-      </div>
+      <p className="risk-reading">
+        {finding.value !== null ? (
+          <>
+            <strong>
+              {finding.value} {finding.unit ?? ""}
+            </strong>
+            {" · "}
+          </>
+        ) : null}
+        {finding.explanation}
+      </p>
+      <p className="risk-action">{stripAdvice(finding.action)}</p>
+      <button type="button" className="link basis-link" onClick={onTrace}>
+        查看判定依据 ›
+      </button>
     </article>
   );
 }
@@ -296,25 +277,27 @@ function TraceContent({ trace }: { trace: AssessmentTrace }) {
   return (
     <div className="space-y-6 text-sm">
       <section>
-        <h3 className="mb-2 text-sm font-medium text-text">置信度构成</h3>
+        <h3 className="mb-2 text-sm text-text">置信度构成</h3>
         <dl className="space-y-1.5">
           {Object.entries(trace.confidenceComponents).map(([key, value]) => (
             <div key={key} className="flex items-center justify-between gap-3">
               <dt className="text-text-2">{componentLabel(key)}</dt>
-              <dd className="text-text-2">{Math.round(value * 100)}%</dd>
+              <dd className="data-font text-text-2">
+                {Math.round(value * 100)}%
+              </dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-medium text-text">命中的规则</h3>
+        <h3 className="mb-2 text-sm text-text">命中的规则</h3>
         {trace.matched.length === 0 ? (
           <p className="text-text-2">没有规则命中。</p>
         ) : (
           <ul className="space-y-2">
             {trace.matched.map((item, index) => (
-              <li key={index} className="rounded border border-line px-3 py-2">
+              <li key={index} className="rounded border border-line bg-paper px-3 py-2">
                 <p className="text-text">{String(item.ruleName ?? item.ruleCode ?? "")}</p>
                 <p className="mt-0.5 text-xs text-text-3">
                   {String(item.ruleCode ?? "")} ·{" "}
@@ -328,7 +311,7 @@ function TraceContent({ trace }: { trace: AssessmentTrace }) {
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-medium text-text">未命中 Top 5</h3>
+        <h3 className="mb-2 text-sm text-text">未命中 Top 5</h3>
         {trace.notMatchedTop.length === 0 ? (
           <p className="text-text-2">无。</p>
         ) : (
@@ -345,7 +328,7 @@ function TraceContent({ trace }: { trace: AssessmentTrace }) {
 
       {trace.dataQualityFindings.length > 0 ? (
         <section>
-          <h3 className="mb-2 text-sm font-medium text-text">待复核项</h3>
+          <h3 className="mb-2 text-sm text-text">待复核项</h3>
           <ul className="space-y-2">
             {trace.dataQualityFindings.map((item, index) => (
               <li key={index} className="text-xs leading-5 text-text-2">
@@ -358,14 +341,14 @@ function TraceContent({ trace }: { trace: AssessmentTrace }) {
       ) : null}
 
       <section>
-        <h3 className="mb-2 text-sm font-medium text-text">冲突消解</h3>
+        <h3 className="mb-2 text-sm text-text">冲突消解</h3>
         <p className="text-sm leading-6 text-text-2">
           {trace.conflictResolution || "未发生规则冲突。"}
         </p>
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-medium text-text">数据质量</h3>
+        <h3 className="mb-2 text-sm text-text">数据质量</h3>
         <dl className="grid grid-cols-2 gap-2 text-xs text-text-2">
           <div>低置信度：{Number(trace.dataQuality.lowConfidence ?? 0)}</div>
           <div>缺单位：{Number(trace.dataQuality.unitMissing ?? 0)}</div>

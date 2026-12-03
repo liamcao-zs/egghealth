@@ -3,6 +3,7 @@ import {
   Line,
   LineChart,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,12 +29,12 @@ function CustomDot(props: {
     const color = riskColor(payload.flag);
     return (
       <g>
-        <circle cx={cx} cy={cy} r={8} fill="none" stroke={color} strokeWidth={1.5} />
-        <circle cx={cx} cy={cy} r={3} fill={color} />
+        <circle cx={cx} cy={cy} r={6.5} fill="#fffcf4" stroke={color} strokeWidth={1.6} />
+        <circle cx={cx} cy={cy} r={2.4} fill={color} />
       </g>
     );
   }
-  return <circle cx={cx} cy={cy} r={3} fill={chartTheme.accent()} />;
+  return <circle cx={cx} cy={cy} r={3.2} fill={chartTheme.accent()} />;
 }
 
 function ChartTooltip({
@@ -46,11 +47,13 @@ function ChartTooltip({
   if (!active || !payload?.length) return null;
   const point = payload[0].payload;
   return (
-    <div className="rounded border border-line bg-bg px-2.5 py-2 text-xs text-text-2">
-      <p className="font-medium text-text">{point.date}</p>
-      <p className="mt-1">
+    <div className="rounded border border-line-strong bg-bg-raised px-3 py-2 text-xs text-text-2 shadow-paper">
+      <p className="text-text-3">{point.date}</p>
+      <p className="mt-0.5 data-font text-sm text-text">
         {point.value}
-        {point.flag === "H" ? " · 偏高" : point.flag === "L" ? " · 偏低" : " · 正常"}
+        <span className={point.flag === "H" ? "ml-1 text-risk-revisit" : point.flag === "L" ? "ml-1 text-risk-attention" : "ml-1 text-text-3"}>
+          {point.flag === "H" ? "偏高" : point.flag === "L" ? "偏低" : "正常"}
+        </span>
       </p>
       {point.refLower !== null || point.refUpper !== null ? (
         <p className="mt-0.5 text-text-3">
@@ -81,16 +84,35 @@ export function TrendChart({
       <ResponsiveContainer width="100%" height={height}>
         <LineChart
           data={points}
-          margin={{ top: 10, right: 48, bottom: 8, left: 8 }}
+          margin={{ top: 14, right: 20, bottom: 8, left: 4 }}
         >
-          <CartesianGrid vertical={false} stroke={chartTheme.grid()} strokeWidth={1} />
+          <CartesianGrid
+            vertical={false}
+            stroke={chartTheme.grid()}
+            strokeDasharray="2 4"
+          />
           {lower !== null && upper !== null ? (
             <ReferenceArea
               y1={lower}
               y2={upper}
-              fill="#000"
-              fillOpacity={0.04}
+              fill="var(--chart-band)"
               stroke="none"
+            />
+          ) : null}
+          {lower !== null ? (
+            <ReferenceLine
+              y={lower}
+              stroke="var(--chart-band-edge)"
+              strokeDasharray="4 4"
+              strokeWidth={1}
+            />
+          ) : null}
+          {upper !== null ? (
+            <ReferenceLine
+              y={upper}
+              stroke="var(--chart-band-edge)"
+              strokeDasharray="4 4"
+              strokeWidth={1}
             />
           ) : null}
           <XAxis
@@ -104,7 +126,7 @@ export function TrendChart({
           <YAxis
             axisLine={false}
             tickLine={false}
-            width={48}
+            width={52}
             tick={{ fontSize: 11, fill: chartTheme.text3() }}
             domain={["auto", "auto"]}
           />
@@ -113,18 +135,35 @@ export function TrendChart({
             type="linear"
             dataKey="value"
             stroke={chartTheme.accent()}
-            strokeWidth={1.5}
+            strokeWidth={2}
             dot={<CustomDot />}
-            activeDot={{ r: 5 }}
+            activeDot={{ r: 5, fill: "#fffcf4", stroke: chartTheme.accent(), strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </LineChart>
       </ResponsiveContainer>
-      {lower !== null || upper !== null ? (
-        <p className="mt-1 text-right text-2xs text-text-3">
-          参考区间 {lower ?? "—"}–{upper ?? "—"} {series.unit}
-        </p>
-      ) : null}
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-2xs text-text-2">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-0.5 w-5 rounded bg-accent" aria-hidden="true" />
+          实测值
+        </span>
+        {lower !== null || upper !== null ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="h-2.5 w-5 rounded-[2px] border-y border-dashed border-accent/40 bg-accent/10"
+              aria-hidden="true"
+            />
+            参考区间 {lower ?? "—"}–{upper ?? "—"} {series.unit}
+          </span>
+        ) : null}
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-2.5 w-2.5 rounded-full border border-risk-revisit bg-bg-raised"
+            aria-hidden="true"
+          />
+          超出区间
+        </span>
+      </div>
     </div>
   );
 }

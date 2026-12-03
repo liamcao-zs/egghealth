@@ -73,8 +73,11 @@ async function main() {
         return;
       }
       if (payload.method === "Runtime.exceptionThrown") {
+        const details = payload.params.exceptionDetails;
         exceptions.push(
-          payload.params.exceptionDetails?.text ?? "unknown exception",
+          details?.exception?.description ??
+            details?.text ??
+            "unknown exception",
         );
       }
       const listeners = events.get(payload.method);
@@ -166,7 +169,7 @@ async function main() {
     console.log("browser-smoke: CDP connected");
     await viewport(1280, 900, false);
     await navigate(`${APP}/login`);
-    await check("desktop login", ["康迹", "登录", "用户名"], await bodyText());
+    await check("desktop login", ["EggHealth", "登录", "用户名"], await bodyText());
     await screenshot("desktop-01-login");
 
     const loginResponse = await fetch(`${APP}/api/v1/auth/login`, {
@@ -205,12 +208,12 @@ async function main() {
     await viewport(375, 812, true);
     await evaluate("sessionStorage.clear()");
     await navigate(`${APP}/login`);
-    await check("mobile-01-login", ["康迹", "登录"], await bodyText());
+    await check("mobile-01-login", ["EggHealth", "登录"], await bodyText());
     await screenshot("mobile-01-login");
     await evaluate(`sessionStorage.setItem("healthtrace_token", ${JSON.stringify(session.accessToken)});
       sessionStorage.setItem("healthtrace_user", ${JSON.stringify(JSON.stringify(session.user))});`);
     for (const [name, route, expected] of [
-      ["mobile-02-overview", "/", ["概览", "康迹"]],
+      ["mobile-02-overview", "/", ["概览", "EggHealth"]],
       ["mobile-03-risk", `/members/${memberId}/risk`, ["风险分级"]],
       ["mobile-04-plan", `/members/${memberId}/plan`, ["健康计划"]],
     ]) {

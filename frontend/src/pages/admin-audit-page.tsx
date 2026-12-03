@@ -71,7 +71,7 @@ export function AdminAuditPage() {
           ["OCR 成功率", stats.data ? `${stats.data.ocrSuccessRate}%` : undefined],
           ["待复核", stats.data?.needsReview],
         ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-card border border-line px-4 py-3">
+          <div key={String(label)} className="eh-card px-4 py-3">
             <p className="text-xs text-text-3">{label}</p>
             <p className="mt-1 text-3xl font-medium text-text">
               {value ?? (stats.isLoading ? "…" : "—")}
@@ -127,8 +127,8 @@ export function AdminAuditPage() {
         />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-card border border-line">
-            <table className="table-base min-w-[760px]">
+          <div className="overflow-x-auto eh-card eh-card--flush">
+            <table className="eh-report-table min-w-[760px]">
               <thead>
                 <tr>
                   <th scope="col">时间</th>
