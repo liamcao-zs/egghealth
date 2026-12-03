@@ -43,3 +43,17 @@ desktop_admin/server_url.txt
 
 # release binaries
 release/
+
+# local-only course docs / delivery materials (not part of the public code repo)
+/docs/
+/AGENTS.md
+/CLAUDE.md
+/ANDROID_BUILD.md
+/WINDOWS_ADMIN.md
+/MANUAL_QA_CHECKLIST.md
+/MEDICAL_REVIEW.md
+/PROJECT_STRUCTURE.md
+/CHANGELOG.md
+/SECURITY.md
+/desktop_admin/README.md
+/frontend/paper-prototype/README.md

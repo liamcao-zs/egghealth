@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="EggHealth · 家庭体检报告册" width="100%">
+  <img src="assets/banner.png" alt="EggHealth · 家庭体检报告册" width="100%">
 </p>
 
 <p align="center">
@@ -41,18 +41,18 @@ EggHealth 不做诊断，也不替代医生。它只做三件事：**收进来�
 ## 界面预览
 
 <p align="center">
-  <img src="docs/assets/overview.png" width="68%" alt="桌面概览">
-  <img src="docs/assets/android.png" width="19%" alt="Android 概览">
+  <img src="assets/overview.png" width="68%" alt="桌面概览">
+  <img src="assets/android.png" width="19%" alt="Android 概览">
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/risk.png" alt="风险分级"></td>
-    <td width="50%"><img src="docs/assets/trace.png" alt="判定依据"></td>
+    <td width="50%"><img src="assets/risk.png" alt="风险分级"></td>
+    <td width="50%"><img src="assets/trace.png" alt="判定依据"></td>
   </tr>
   <tr>
-    <td><img src="docs/assets/ocr.png" alt="OCR 校对"></td>
-    <td><img src="docs/assets/plan.png" alt="健康计划"></td>
+    <td><img src="assets/ocr.png" alt="OCR 校对"></td>
+    <td><img src="assets/plan.png" alt="健康计划"></td>
   </tr>
 </table>
 
@@ -179,7 +179,7 @@ cd android
 2. **核心判定是规则型智能体**：事实集 → JSON 规则 → 冲突消解 → 置信度 → 解释 → trace。确定性、可解释、离线、可审计。
 3. **大模型（LLM）只作为 P2 解释润色层**：默认关闭，不参与分级。若启用，必须经过脱敏、JSON Schema、数值一致性、禁词、超时熔断、模板兜底与人工复核。
 
-为什么不把 LLM 放核心：医学场景不能接受幻觉；隐私要求本地化；课程要求规则可查、结论可复现。详细方案与 prompt/护栏见 [`docs/05_智能体设计专章.md`](docs/05_智能体设计专章.md) 与答辩材料。
+为什么不把 LLM 放核心：医学场景不能接受幻觉；隐私要求本地化；课程要求规则可查、结论可复现。详细方案、prompt 模板与护栏保留在本地答辩材料中，不放入公开代码仓库。
 
 ## 测试与评测
 
@@ -203,27 +203,13 @@ frontend/paper-prototype/  纸艺设计原型（视觉基准）
 desktop_admin/        Windows PyWebView 管理壳
 tests/                pytest + Agent 80 例 + OCR 9 张
 demo-data/ocr/        A/B/C 合成样例与标注
-docs/                 需求、架构、DB、API、测试、部署、答辩文档
-docs/assets/          README 截图与封面
+assets/               README 截图与封面
 release/              本地 APK/EXE 产物（gitignored）
 ```
 
-## 文档
+## 交付材料
 
-- [需求规格与验收](docs/02_需求规格与验收标准.md)
-- [系统架构与技术选型](docs/03_系统架构与技术选型.md)
-- [数据库设计](docs/04_数据库设计.md)
-- [智能体设计专章](docs/05_智能体设计专章.md)
-- [OCR 三版式适配](docs/06_OCR三版式适配方案.md)
-- [API 接口契约](docs/07_API接口契约.md)
-- [测试计划与智能体评测](docs/10_测试计划与智能体评测.md)
-- [部署与交付](docs/11_部署与交付指南.md)
-- [分工与贡献量](docs/13_分工进度与贡献量.md)
-- [答辩提纲与脚本](docs/14_实验报告16章写作提纲与答辩脚本.md)
-- [Android 构建与联调](ANDROID_BUILD.md)
-- [Windows 管理端](WINDOWS_ADMIN.md)
-- [医学复核清单](MEDICAL_REVIEW.md)（待医学复核）
-- [手工 QA 清单](MANUAL_QA_CHECKLIST.md)
+课程报告、答辩 PPT 素材、医学复核与 QA 记录保留在本地交付包，不放入公开代码仓库。仓库只保留可运行代码、测试、README 与界面截图。
 
 ## 团队
 
